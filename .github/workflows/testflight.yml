@@ -244,7 +244,7 @@ jobs:
 
       # ── 4. Setup Ruby (for Fastlane) ─────────────────────────────────────
       - name: Setup Ruby
-        uses: ruby/setup-ruby@be3c7df29b3349ec6bcfc6b4792f1cf9f5237d18 # v1
+        uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1
         with:
           ruby-version: "3.1"
           bundler-cache: true
@@ -359,7 +359,7 @@ jobs:
       # 放在 tag push 之后，此时 tag 已经在 remote 上可引用。
       - name: Create GitHub Release
         if: success()
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ steps.version.outputs.release_tag }}
           name: DayPage ${{ steps.version.outputs.release_tag }}
