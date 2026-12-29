@@ -85,9 +85,12 @@
 
 后半集留给明天的路。</p>
             </article>
-            <button class="preview interactive" id="print" aria-haspopup="dialog">
-              <span aria-hidden="true"></span><span data-en="Preview postcard">预览明信片</span>
-            </button>
+            <div class="note-links interactive">
+              <button class="preview" id="print" aria-haspopup="dialog">
+                <span aria-hidden="true"></span><span data-en="Preview postcard">预览明信片</span>
+              </button>
+              <button id="back-to-search" hidden data-en="Back to search">返回搜索</button>
+            </div>
             <div hidden id="editor">
               <textarea rows="5" id="draft" aria-labelledby="kind" aria-describedby="notice" autocomplete="off" placeholder="今天，想记住什么？"></textarea>
               <p id="notice" data-en="Your words stay on this page. Download before you leave or reload.">试写不会上传，刷新或离开前请下载。</p>

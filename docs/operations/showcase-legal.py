@@ -15,13 +15,17 @@ def terms(language):
     if not lead:
         raise ValueError(f"Missing introduction in {source}")
     body = content.split(lead[0], 1)[1].split(">", 1)[1].split("</MarketingPageShell>", 1)[0]
-    parts = [unescape(lead[1])]
+    # Keep the five substantive sections, without the marketing tagline.
+    parts = []
     for tag, text in re.findall(r"<(h2|p|li)>([^<>]*)</\1>", body):
         parts.append(("## " if tag == "h2" else "") + " ".join(unescape(text).split()))
     remainder = re.sub(r"<(h2|p|li)>[^<>]*</\1>|</?ul>", "", body)
     if remainder.strip() or len(parts) < 2:
         raise ValueError(f"Review updated terms in {source}")
-    return "\n\n".join(parts)
+    text = "\n\n".join(parts)
+    if language == "zh":
+        text = text.replace(",", "，").replace(";", "；")
+    return text
 
 
 def link(match, language):
