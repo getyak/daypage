@@ -7,7 +7,6 @@ function swipe(surface, advance, preview) {
   function stop() {
     drag = null;
     surface.classList.remove("held");
-    surface.style.removeProperty("--pull");
     surface.style.removeProperty("--bend");
   }
   surface.addEventListener("pointerdown", event => {
@@ -30,17 +29,17 @@ function swipe(surface, advance, preview) {
       surface.classList.add("held");
     }
     if (!preview || motion.matches) return;
-    const pull = Math.max(-40, Math.min(40, dx / 3));
-    surface.style.setProperty("--pull", pull + "px");
-    surface.style.setProperty("--bend", pull / 3 + "deg");
+    const bend = Math.max(-32, Math.min(32, -dx / 4));
+    surface.style.setProperty("--hinge", dx < 0 ? "left center" : "right center");
+    surface.style.setProperty("--bend", bend + "deg");
   });
   surface.addEventListener("pointerup", event => {
     if (!drag || event.pointerId !== drag.id) return;
     const dx = event.clientX - drag.x;
     const commit = drag.locked && Math.abs(dx) >= Math.min(56, surface.clientWidth * .14);
-    const pull = parseFloat(surface.style.getPropertyValue("--pull")) || 0;
+    const bend = parseFloat(surface.style.getPropertyValue("--bend")) || 0;
     stop();
-    if (commit) advance(dx < 0 ? 1 : -1, pull);
+    if (commit) advance(dx < 0 ? 1 : -1, Math.abs(bend));
   });
   surface.addEventListener("pointercancel", stop);
   // Touch starts with implicit capture on a child. Its bubbling release
@@ -93,6 +92,7 @@ light.onclick = () => {
   const night = document.documentElement.classList.toggle("night");
   light.setAttribute("aria-pressed", String(night));
   light.querySelector("use").setAttribute("href", "./media/icons.svg#" + (night ? "sun" : "moon"));
+  document.querySelector('meta[name="theme-color"]').content = night ? "#112639" : "#cfdfeb";
 };
 
 const chapters = Array.from(document.querySelectorAll(".chapters button"));

@@ -5,7 +5,7 @@ const notes = [
   {
     date: byId("date").dateTime,
     zh: [byId("title").textContent, byId("body").textContent],
-    en: ["The walk before sunset", "Halfway through a podcast, I reached the water. I took off my headphones, bought a beer and waited for sunset.\n\nThe other half can wait for tomorrow’s walk."],
+    en: ["The walk before sunset", "Half a podcast to the sea. Headphones off, a cold beer, then sunset.\n\nThe rest can wait for tomorrow’s walk."],
   },
   {
     date: "2026-02-23",
@@ -30,7 +30,9 @@ const readingLinks = document.querySelectorAll("footer a[href^='./']");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const paper = document.querySelector(".paper");
 const notebook = byId("notebook");
+const search = byId("find");
 let feedbackTimer;
+let cleared = "";
 const choose = (zh, en) => english ? en : zh;
 const localDate = () => {
   const now = new Date();
@@ -76,6 +78,8 @@ function translate() {
   for (const el of screenshots) el.alt = choose(el.dataset.zh, el.dataset.alt);
   for (const el of readingLinks) el.hash = english ? "en" : "";
   draft.placeholder = choose("今天，想记住什么？", "What would you like to remember?");
+  search.placeholder = choose("搜三篇示例，试试「海边」", "Try “sea” in the three notes");
+  findNotes();
   render();
 }
 
@@ -90,7 +94,7 @@ byId("language").onclick = () => {
   history.replaceState(null, "", url);
   translate();
 };
-function turn(step, drag = 0) {
+function turn(step, bend = 0) {
   if (writing) return;
   // Commit immediately so quick turns, downloads and assistive technology agree.
   notebook.querySelector(".leaf")?.remove();
@@ -104,17 +108,51 @@ function turn(step, drag = 0) {
   leaf.querySelector("#feedback").remove();
   leaf.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
   leaf.classList.add("leaf");
-  leaf.style.transformOrigin = step > 0 ? "4% 65%" : "96% 65%";
+  // Pivot away from the reader. Each corner stays behind the resting sheet
+  // and the paper stays opaque, including at the midpoint of a fast turn.
+  notebook.style.setProperty("--hinge", step > 0 ? "left center" : "right center");
+  leaf.style.setProperty("--shade", step > 0 ? "to right" : "to left");
   notebook.append(leaf);
   const flip = leaf.animate([
-    { transform: "translateX(" + drag + "px) rotateY(" + drag / 3 + "deg)" },
-    { transform: "translate3d(" + -step * 6 + "%,-3%,36px) rotateY(" + -step * 39 + "deg) rotateZ(" + -step * 2 + "deg)", opacity: 1, offset: .46 },
-    { transform: "translate3d(" + -step * 10 + "%,-6%,54px) rotateY(" + -step * 89 + "deg)", opacity: 0 },
-  ], { duration: 300, easing: "cubic-bezier(.25,.62,.32,1)", fill: "forwards" });
+    { transform: "rotateY(" + step * bend + "deg)" },
+    { transform: "rotateY(" + step * 90 + "deg)" },
+  ], { duration: 360, easing: "cubic-bezier(.32,.1,.34,1)", fill: "forwards" });
   flip.onfinish = flip.oncancel = () => leaf.remove();
 }
 byId("prev").onclick = () => turn(-1);
 byId("next").onclick = () => turn(1);
+function findNotes() {
+  const query = search.value.trim().toLowerCase();
+  const results = byId("results");
+  results.replaceChildren();
+  byId("matches").textContent = "";
+  if (!query) return;
+  notes.forEach((note, i) => {
+    const [title, body] = choose(note.zh, note.en);
+    if (![title, body, note.date].some(text => text.toLowerCase().includes(query))) return;
+    const result = document.createElement("button");
+    const date = document.createElement("small");
+    date.textContent = note.date;
+    result.append(title, date);
+    result.onclick = () => {
+      writing = false;
+      notebook.querySelector(".leaf")?.remove();
+      index = i;
+      render();
+      byId("title").focus({ preventScroll: true });
+      notebook.scrollIntoView({ block: "center" });
+    };
+    results.append(result);
+  });
+  const count = results.childElementCount;
+  byId("matches").textContent = count
+    ? choose("找到 " + count + " 篇示例", count === 1 ? "1 note found" : count + " notes found")
+    : choose("示例里没找到，试试「苹果」。", "No match. Try “apple”.");
+}
+search.oninput = findNotes;
+search.onkeydown = event => {
+  if (!event.isComposing && event.key === "Enter") byId("results").firstElementChild?.click();
+};
 byId("write").onclick = () => {
   notebook.querySelector(".leaf")?.remove();
   writing = true;
@@ -129,10 +167,20 @@ byId("return").onclick = () => {
 };
 function syncDraft() {
   const empty = !draft.value.trim();
+  byId("clear").hidden = !draft.value && !cleared;
+  byId("clear").textContent = cleared ? choose("撤销清空", "Undo clear") : choose("清空", "Clear");
   byId("make").disabled = empty;
   byId("export").disabled = writing && empty;
 }
-draft.oninput = syncDraft;
+draft.oninput = () => {
+  cleared = "";
+  syncDraft();
+};
+byId("clear").onclick = () => {
+  [draft.value, cleared] = [cleared, draft.value];
+  syncDraft();
+  draft.focus({ preventScroll: true });
+};
 const markdown = (value, date) => download(new Blob([value], { type: "text/markdown;charset=utf-8" }), "md", date);
 byId("take").onclick = () => markdown(byId("sample").textContent, notes[index].date);
 byId("export").onclick = () => {
