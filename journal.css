@@ -55,7 +55,7 @@ svg:not(.stamp) { width: 20px; height: 20px; stroke: currentColor; stroke-width:
 }
 .scenery::after {
   opacity: 0;
-  background-image: url("./media/starlight.webp"), linear-gradient(#071a36ed, #192f54cd 48%, #292d63a3 64%, #0e2445a6);
+  background-image: url("./media/starlight.webp");
   background-size: cover;
   background-position: inherit;
   background-repeat: no-repeat;
@@ -131,6 +131,16 @@ h2 { font: 600 clamp(23px, 2vw, 30px)/1.45 var(--book); letter-spacing: -.025em 
 .paper article, #editor { margin-bottom: 12px }
 .prose { margin-top: 10px; min-height: calc(4 * var(--step)) }
 textarea { color: inherit; width: 100%; min-height: calc(5 * var(--step)); border: none; padding: 0; border-radius: 0; resize: none; display: block }
+textarea {
+  --step: 2em;
+  height: calc(5 * var(--step));
+  background-attachment: local;
+}
+@supports (height: round(up, 2em, 1px)) {
+  textarea { --step: round(up, 2em, 1px) }
+}
+.draft-actions { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap }
+#clear { min-width: 44px; font-size: 14px; color: #69402a }
 #notice { font-size: 13px; margin-top: 9px; color: #57666a }
 .tools { margin-top: auto; padding-top: 12px; font-size: 14px; font-weight: 500 }
 .turns { gap: 12px; font: 16px Georgia, serif; font-variant-numeric: tabular-nums }
@@ -202,6 +212,8 @@ footer .brand { margin-right: auto; font: bold 20px Georgia, serif }
 /* A sheet hinges above the stack, leaving the controls on the new page live. */
 .notebook, .stage { perspective: 1200px }
 .notebook { --focus: #74531a }
+.notebook.held, .notebook:has(.leaf) { perspective-origin: var(--hinge) }
+.held .paper, .leaf { transform-origin: var(--hinge) }
 .notebook:not(.writing), #screens { touch-action: pan-y pinch-zoom }
 .paper {
   border-top: 1px solid #fff;
@@ -216,7 +228,21 @@ footer .brand { margin-right: auto; font: bold 20px Georgia, serif }
   mix-blend-mode: multiply;
   opacity: .034;
 }
-.leaf { position: absolute; inset: 0; z-index: 1; pointer-events: none; backface-visibility: hidden }
+.leaf {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  backface-visibility: hidden;
+  overflow: clip;
+  min-height: 0;
+  box-shadow: 6px 0 22px #3d311c45;
+}
+.leaf::before { display: none }
+.leaf::after {
+  background: linear-gradient(var(--shade), #40321c26, transparent 16%, #fff9e040 70%, #40321c29);
+  opacity: 1;
+}
 .held { user-select: none; cursor: grabbing }
 .held .paper { transition: none }
 [data-ink="blue"] .stamp { color: #285b7d }
@@ -237,7 +263,7 @@ textarea::placeholder { color: #53666d; opacity: 1 }
   transform: rotate(-5deg);
 }
 .availability { display: block; margin-top: 15px; font-size: 13px; font-weight: 500; text-shadow: 0 0 5px #fff, 0 0 14px #fff }
-.availability { width: fit-content; background: #fffaf05e; box-shadow: 0 0 15px 8px #fffaf05e }
+.availability { width: fit-content; border-radius: 4px; background: #fffaf0b5; box-shadow: 0 0 10px 6px #fffaf0b5 }
 .night .availability { background: #112947b8; box-shadow: 0 0 12px 7px #112947b8; border-radius: 4px }
 #light, #close { width: 44px; border-radius: 50% }
 #light { border: 1px solid var(--rule); background: #ffffff29 }
@@ -262,7 +288,17 @@ pre { padding: 18px; background: #829fb821; border-radius: 6px; font: 14px/1.75 
 .tour-copy, #tour > .get { margin-left: min(3vw, 42px) }
 .tour-copy { align-self: end }
 #tour h2, #about h2 { font-size: clamp(27px, 2.6vw, 40px); line-height: 1.4; text-wrap: balance }
-.chapters { margin-top: 36px; display: grid }
+.lookup { margin-top: 20px; max-width: 27em; color: var(--muted); text-align: left }
+.lookup label { display: flex; align-items: center; gap: 10px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 12px; background: #ffffff45 }
+.night .lookup label { background: #ffffff0c }
+.lookup svg { flex: none }
+.lookup label:focus-within { outline: 2px solid var(--focus); outline-offset: 2px }
+#find { font: inherit; color: inherit; flex: 1; min-width: 0; height: 46px; padding: 0; outline: none; border: 0; background: transparent; appearance: none }
+#find::placeholder { opacity: 1; color: inherit }
+#matches:not(:empty) { margin-top: 9px; font-size: 14px }
+#results button { display: flex; min-height: 48px; width: 100%; text-align: left; border-bottom: 1px solid var(--rule); justify-content: space-between; color: inherit }
+#results small { font-variant-numeric: tabular-nums; flex-shrink: 0 }
+.chapters { margin-top: 22px; display: grid }
 .chapters button {
   display: block;
   text-align: left;
@@ -272,7 +308,7 @@ pre { padding: 18px; background: #829fb821; border-radius: 6px; font: 14px/1.75 
 }
 .chapters button[aria-pressed="true"] { color: inherit; border-color: currentColor }
 .chapters span { display: block; font-size: 19px; font-weight: 600 }
-.chapters small { display: block; margin-top: 5px; font-size: 15px; line-height: 1.7; max-width: 24em }
+.chapters small { display: block; margin-top: 5px; font-size: 15px; line-height: 1.7; max-width: 24em; text-wrap: balance }
 .chapters button:disabled { opacity: 1 }
 .get { display: inline-flex; justify-self: start; align-self: start; gap: 8px; align-items: center; margin-top: 26px; min-height: 44px; font-weight: 600 }
 .stage { grid-column: 2; grid-row: 1 / 3; justify-self: center; align-self: center; text-align: center }
@@ -307,7 +343,7 @@ html:has(dialog[open]) { overflow: hidden }
   --focus: #ffdf94;
   color: #fff6df;
 }
-.night .scenery::before { opacity: 0 }
+.night .scenery::before { background: linear-gradient(#071a36ed, #192f54cd 48%, #292d63a3 64%, #0e2445a6) }
 .night .scenery::after { opacity: 1 }
 .night .wordmark, .night .intro p { color: inherit }
 .night .intro h1, .night .intro p, .night header, .night #language { text-shadow: 0 0 2px #071b34, 0 0 4px #071b34 }
@@ -318,18 +354,29 @@ html:has(dialog[open]) { overflow: hidden }
 .night .intro .store { background: #ffefcc; color: #18334a }
 .night .intro .store:hover { background: white }
 .night #light:hover { background: #ebf3fd38 }
-.night .paper { background-color: #f7f2e2; background-blend-mode: multiply }
+.night .paper { background-color: #e3d7bf; background-blend-mode: multiply }
+.night .notebook::before, .night .notebook::after { background: #cabeaa }
+.night .paper { border-color: #d8cab1 }
+.night .page-head, .night #notice, .night textarea::placeholder { color: #3a4b50 }
 
 @media (prefers-reduced-motion: no-preference) {
   .preview span:first-child { transition: transform .22s ease-out }
   .preview:hover span:first-child { transform: translateY(-2px) rotate(1deg) scale(1.12) }
   html { scroll-behavior: smooth }
   .notebook:not(.writing) .paper:not(.leaf), #screens {
-    transform: translateX(var(--pull, 0px)) rotateX(var(--rx, 0deg)) rotateY(calc(var(--ry, 0deg) + var(--bend, 0deg)));
+    transform: rotateX(var(--rx, 0deg)) rotateY(calc(var(--ry, 0deg) + var(--bend, 0deg)));
   }
   .notebook:not(.held) .paper:not(.leaf), #screens { transition: transform .24s ease-out }
-  .scenery::before, .scenery::after, :root, .intro p, .wordmark { transition: background-color .52s, color .35s, opacity .52s }
-  .store, #light, .turns button, .get svg, #write svg, .chapters button { transition: transform .24s, background-color .24s, border-color .24s }
+  /* Change ink and backdrop together. Only the light on the water and
+     the stars move, so the live controls stay available during a quick tap. */
+  .scenery::after {
+    clip-path: circle(0 at 92% 6%);
+    transition: clip-path .68s cubic-bezier(.2,.65,.28,1), opacity .35s;
+  }
+  .night .scenery::after { clip-path: circle(146% at 92% 6%) }
+  #seascape { transition: filter .65s ease-out }
+  .night #seascape { filter: saturate(.68) }
+  .store, #light, .turns button, .get svg, #write svg, .chapters button { transition: transform .24s }
   .store:active, .turns button:active { transform: scale(.95) }
   #light[aria-pressed="true"] { transform: rotate(90deg) }
   .get:hover svg { transform: translate(3px, -3px) }
@@ -366,6 +413,7 @@ html:has(dialog[open]) { overflow: hidden }
   #tour { grid-template-columns: 100%; padding-block: 78px 44px }
   .tour-copy, #tour > .get { margin-left: 0 }
   .tour-copy { text-align: center }
+  .lookup { margin: 18px auto 0 }
   .chapters { position: relative; display: flex; margin: 24px 0 12px; padding-bottom: 78px }
   .chapters:lang(en) { padding-bottom: 103px }
   .chapters button { flex: 1; border-left: none; text-align: center; padding: 5px 2px; border-bottom: 2px solid var(--rule) }
@@ -380,6 +428,15 @@ html:has(dialog[open]) { overflow: hidden }
   #about > div > p { margin-top: 15px }
 }
 @media (max-width: 530px) {
+  header { padding-top: 14px }
+  .intro, .intro:lang(en) { margin-top: 17px; min-height: clamp(291px, 38svh, 350px) }
+  .intro p { margin-block: 13px 17px }
+  .notebook { margin-top: 18px }
+  .paper { padding-block: 23px 14px; --step: 2em; min-height: 373px }
+  .page-head { margin-bottom: 17px }
+  .paper article { margin-bottom: 9px }
+  .tools { padding-top: 10px }
+  .scenery { height: clamp(510px, 65svh, 572px) }
   #write::before { inset-inline: -7px }
   nav { gap: 12px }
   nav a[href="#about"] { display: none }
@@ -395,6 +452,16 @@ html:has(dialog[open]) { overflow: hidden }
   .hint:lang(en) { font-size: 12px }
   .intro:lang(en) .actions { gap: 2px 10px }
   footer .brand { width: 100% }
+}
+@media (max-width: 530px) and (max-height: 770px) {
+  .intro, .intro:lang(en) { min-height: 0; margin-block: 10px 32px }
+  h1, :lang(en) h1 { font-size: 36px }
+  .intro p { margin-block: 10px 14px }
+  .paper { min-height: 0; --step: 1.8em }
+  .paper article { margin-bottom: 5px }
+  .page-head { margin-bottom: 9px }
+  .prose { margin-top: 5px }
+  .tools { padding-top: 6px }
 }
 
 .reading header { padding-bottom: 22px; border-bottom: 1px solid var(--rule) }
