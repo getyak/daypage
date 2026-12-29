@@ -88,20 +88,11 @@ tilt(notebook);
 tilt(document.querySelector(".stage"));
 
 const light = byId("light");
-function toggleSky() {
+light.onclick = () => {
   const night = document.documentElement.classList.toggle("night");
   light.setAttribute("aria-pressed", String(night));
   light.querySelector("use").setAttribute("href", "./media/icons.svg#" + (night ? "sun" : "moon"));
   document.querySelector('meta[name="theme-color"]').content = night ? "#112639" : "#cfdfeb";
-}
-light.onclick = () => {
-  if (motion.matches || !document.startViewTransition) return toggleSky();
-  const rect = light.getBoundingClientRect();
-  const root = document.documentElement;
-  root.style.setProperty("--light-x", rect.left + rect.width / 2 + "px");
-  root.style.setProperty("--light-y", rect.top + rect.height / 2 + "px");
-  // A following tap can skip the animation. The theme change still commits.
-  document.startViewTransition(toggleSky).ready.catch(() => {});
 };
 
 const chapters = Array.from(document.querySelectorAll(".chapters button"));

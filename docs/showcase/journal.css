@@ -55,7 +55,7 @@ svg:not(.stamp) { width: 20px; height: 20px; stroke: currentColor; stroke-width:
 }
 .scenery::after {
   opacity: 0;
-  background-image: url("./media/starlight.webp"), linear-gradient(#071a36ed, #192f54cd 48%, #292d63a3 64%, #0e2445a6);
+  background-image: url("./media/starlight.webp");
   background-size: cover;
   background-position: inherit;
   background-repeat: no-repeat;
@@ -133,9 +133,11 @@ h2 { font: 600 clamp(23px, 2vw, 30px)/1.45 var(--book); letter-spacing: -.025em 
 textarea { color: inherit; width: 100%; min-height: calc(5 * var(--step)); border: none; padding: 0; border-radius: 0; resize: none; display: block }
 textarea {
   --step: 2em;
-  --step: round(up, 2em, 1px);
   height: calc(5 * var(--step));
   background-attachment: local;
+}
+@supports (height: round(up, 2em, 1px)) {
+  textarea { --step: round(up, 2em, 1px) }
 }
 .draft-actions { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap }
 #clear { min-width: 44px; font-size: 14px; color: #69402a }
@@ -341,7 +343,7 @@ html:has(dialog[open]) { overflow: hidden }
   --focus: #ffdf94;
   color: #fff6df;
 }
-.night .scenery::before { opacity: 0 }
+.night .scenery::before { background: linear-gradient(#071a36ed, #192f54cd 48%, #292d63a3 64%, #0e2445a6) }
 .night .scenery::after { opacity: 1 }
 .night .wordmark, .night .intro p { color: inherit }
 .night .intro h1, .night .intro p, .night header, .night #language { text-shadow: 0 0 2px #071b34, 0 0 4px #071b34 }
@@ -365,13 +367,15 @@ html:has(dialog[open]) { overflow: hidden }
     transform: rotateX(var(--rx, 0deg)) rotateY(calc(var(--ry, 0deg) + var(--bend, 0deg)));
   }
   .notebook:not(.held) .paper:not(.leaf), #screens { transition: transform .24s ease-out }
-  /* Reveal complete frames, keeping each ink colour paired with its background. */
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal }
-  ::view-transition-new(root) { animation: sky .46s cubic-bezier(.28,.64,.27,1) both }
-  @keyframes sky {
-    from { clip-path: circle(0 at var(--light-x) var(--light-y)) }
-    to { clip-path: circle(150% at var(--light-x) var(--light-y)) }
+  /* Change ink and backdrop together. Only the light on the water and
+     the stars move, so the live controls stay available during a quick tap. */
+  .scenery::after {
+    clip-path: circle(0 at 92% 6%);
+    transition: clip-path .68s cubic-bezier(.2,.65,.28,1), opacity .35s;
   }
+  .night .scenery::after { clip-path: circle(146% at 92% 6%) }
+  #seascape { transition: filter .65s ease-out }
+  .night #seascape { filter: saturate(.68) }
   .store, #light, .turns button, .get svg, #write svg, .chapters button { transition: transform .24s }
   .store:active, .turns button:active { transform: scale(.95) }
   #light[aria-pressed="true"] { transform: rotate(90deg) }

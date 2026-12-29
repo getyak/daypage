@@ -167,9 +167,20 @@ async function verify(browser, width, height) {
   await page.click("#write");
   assert.match(await page.inputValue("#draft"), /See you by the sea/);
   await page.click("#return");
-  await page.locator("#light").evaluate(button => {
-    for (let i = 0; i < 5; i++) button.click();
-  });
+  if (width === 390) {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    const light = page.locator("#light");
+    const rect = await light.boundingBox();
+    // A full-page animation can block the following touch even when scripted
+    // clicks still work. Check every tap, including an even number of toggles.
+    for (let i = 0; i < 6; i++) {
+      await page.touchscreen.tap(rect.x + rect.width / 2, rect.y + rect.height / 2);
+      assert.equal(await light.getAttribute("aria-pressed"), String(i % 2 === 0));
+    }
+    await page.emulateMedia({ reducedMotion: "reduce" });
+  }
+  await page.click("#light");
   await page.waitForSelector('html.night #light[aria-pressed="true"]');
   await capture("night", true);
   await page.click("a[href='#tour']");
