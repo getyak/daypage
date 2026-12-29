@@ -117,10 +117,20 @@ function turn(step, bend = 0) {
   notebook.style.setProperty("--hinge", step > 0 ? "left center" : "right center");
   leaf.style.setProperty("--shade", step > 0 ? "to right" : "to left");
   notebook.append(leaf);
+  const timing = { duration: 360, easing: "cubic-bezier(.32,.1,.34,1)", fill: "forwards" };
   const flip = leaf.animate([
     { transform: "rotateY(" + step * bend + "deg)" },
     { transform: "rotateY(" + step * 90 + "deg)" },
-  ], { duration: 360, easing: "cubic-bezier(.32,.1,.34,1)", fill: "forwards" });
+  ], timing);
+  // Let the ink recede before the type becomes too narrow to read.
+  // The paper itself stays opaque until the last frame.
+  for (const block of leaf.children) {
+    block.animate([
+      { opacity: 1, offset: .32 },
+      { opacity: 0, offset: .75 },
+      { opacity: 0 },
+    ], timing);
+  }
   flip.onfinish = flip.oncancel = () => leaf.remove();
 }
 byId("prev").onclick = () => turn(-1);

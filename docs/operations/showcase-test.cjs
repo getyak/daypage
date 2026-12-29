@@ -27,8 +27,24 @@ async function offline(browser, missingArt) {
     return new Set(row.filter((_, i) => i % 4 === 2)).size > 1;
   });
   assert.equal(detailed, !missingArt);
-  const [png] = await Promise.all([page.waitForEvent("download"), page.click("#save")]);
-  assert.equal(fs.readFileSync(await png.path()).toString("ascii", 1, 4), "PNG");
+  const sample = () => page.locator("canvas").evaluate(canvas =>
+    canvas.getContext("2d").getImageData(78, 89, 1, 1).data[0]);
+  const dusk = await sample();
+  await page.getByRole("button", { name: "星夜" }).click();
+  assert.ok(await sample() < dusk - 80);
+  assert.equal(await page.locator('#palettes [aria-pressed="true"]').textContent(), "星夜");
+  await page.getByRole("button", { name: "日落" }).click();
+  assert.equal(await sample(), dusk);
+  const [png, saved] = await Promise.all([page.waitForEvent("download"), page.evaluate(async () => {
+    const canvas = document.querySelector("canvas");
+    const snapshot = canvas.toDataURL();
+    document.querySelector("#save").click();
+    document.querySelector("#palettes button:last-child").click();
+    return snapshot.split(",")[1];
+  })]);
+  const downloaded = fs.readFileSync(await png.path());
+  assert.equal(downloaded.toString("ascii", 1, 4), "PNG");
+  assert.ok(downloaded.equals(Buffer.from(saved, "base64")), "save must keep the selected palette");
   assert.deepEqual(sea, initial);
   await page.close();
   console.log("PASS offline postcard", missingArt ? "fallback" : "mobile artwork");
@@ -77,6 +93,7 @@ async function verify(browser, width, height) {
   }
   await capture("page", true);
   if (mobile) {
+    assert.ok(await page.locator("footer a").evaluateAll(links => links.every(a => a.offsetHeight >= 44)));
     const rows = await page.locator("footer a:not(.brand)").evaluateAll(links =>
       links.map(a => Math.round(a.getBoundingClientRect().top)));
     assert.equal(new Set(rows).size, 1);
@@ -153,6 +170,8 @@ async function verify(browser, width, height) {
   await page.click("#make");
   await page.waitForSelector("#save:visible");
   await capture("card");
+  await page.getByRole("button", { name: "星夜" }).click();
+  await capture("card-night");
   const png = await file("#save");
   assert.equal(png.toString("ascii", 1, 4), "PNG");
   assert.equal(png.readUInt32BE(16), 1080);
@@ -229,14 +248,26 @@ async function verify(browser, width, height) {
     await page.click("#language");
     await page.getByRole("link", { name: "Terms", exact: true }).click();
     assert.equal(new URL(page.url()).hash, "#en");
+    assert.equal(await page.locator("h1:visible").textContent(), "Terms");
+    assert.ok(await page.isVisible("aside.en-link"));
+    await capture("terms-en");
     await page.getByText("DayPage is provided as-is.", { exact: true }).waitFor();
     await page.getByRole("heading", { name: "You own your journal" }).waitFor();
     await page.goBack();
     await page.getByRole("link", { name: "Support", exact: true }).click();
     assert.equal(new URL(page.url()).hash, "#en");
+    assert.equal(await page.locator("h1:visible").textContent(), "iOS Support");
+    await page.click('nav a[href="#zh"]');
+    assert.equal(await page.locator("h1:visible").textContent(), "iOS 支持");
+    await capture("help-zh");
+    await page.click('nav a[href="#en"]');
     await page.locator("#en a[href$='privacy.html#en']").click();
     assert.equal(new URL(page.url()).hash, "#en");
     await page.getByRole("heading", { name: "Local notebook" }).waitFor();
+    await page.locator("#en").getByText(/Effective date \d{4}-\d{2}-\d{2}/).waitFor();
+    const effective = await page.locator("#en p").first().textContent();
+    await page.click('nav a[href="#zh"]');
+    assert.ok((await page.locator("#zh p").first().textContent()).endsWith(effective.slice(-10)));
     await bounds();
   }
   assert.deepEqual(errors, []);

@@ -44,12 +44,19 @@ def link(match, language):
 def render(source):
     title, *paragraphs = escape(source.strip()).split("\n\n")
     title = title.removeprefix("# ")
+    zh, en = title.removeprefix("DayPage ").split(" / ", 1)
+    if zh.startswith("iOS "):
+        en = "iOS " + en
+    date = re.fullmatch(r"生效日期 / Effective date: (\d{4}-\d{2}-\d{2})", paragraphs[0])
+    if date:
+        paragraphs[0] = "生效日期　" + date[1]
+        paragraphs.insert(paragraphs.index("---") + 1, "Effective date " + date[1])
     body = []
     fragment = ""
     for paragraph in paragraphs:
         if paragraph == "---":
             fragment = "#en"
-            body.append('</section>\n<section id="en" lang="en">')
+            body.append(f'</section>\n<section id="en" lang="en">\n<h1>{en}</h1>')
             continue
         tag = "h2" if paragraph.startswith("## ") else "p"
         text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", lambda m: link(m, fragment), paragraph.removeprefix("## "))
@@ -67,15 +74,19 @@ def render(source):
 </head>
 <body class="reading">
 <header>
-  <a href="./" class="wordmark"><img src="./daypage.png" alt="" width="42" height="42">DayPage</a>
+  <a href="./" class="wordmark zh-link"><img src="./daypage.png" alt="" width="42" height="42">DayPage</a>
+  <a href="./?lang=en" class="wordmark en-link" lang="en"><img src="./daypage.png" alt="" width="42" height="42">DayPage</a>
   <nav aria-label="Language"><a href="#zh">中文</a><a href="#en" lang="en">English</a></nav>
 </header>
 <main>
-<h1 id="zh">{title}</h1>
-<section>
+<aside class="zh-link">正在试写？请回到原来的标签页继续。</aside>
+<aside class="en-link" lang="en">Writing a draft? Continue in your original tab.</aside>
+<section id="zh">
+<h1>{zh}</h1>
 {content}
 </section>
-<a href="./" class="get">← DayPage</a>
+<a href="./" class="get zh-link">← 返回 DayPage 首页</a>
+<a href="./?lang=en" class="get en-link" lang="en">← DayPage home</a>
 </main>
 </body>
 </html>
