@@ -31,6 +31,9 @@ const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const paper = document.querySelector(".paper");
 const notebook = byId("notebook");
 const search = byId("find");
+const backToSearch = byId("back-to-search");
+const destinations = document.querySelectorAll('a:not([href^="#"])');
+let selectedQuery = "";
 let feedbackTimer;
 let cleared = "";
 const choose = (zh, en) => english ? en : zh;
@@ -49,8 +52,8 @@ function render() {
   byId("date").textContent = new Date(date + "T12:00").toLocaleDateString(
     choose("zh-CN", "en-US"), { year: "numeric", month: "long", day: "numeric" },
   );
-  byId("title").textContent = title;
-  byId("body").textContent = body;
+  highlight(byId("title"), title, selectedQuery);
+  highlight(byId("body"), body, selectedQuery);
   byId("number").textContent = (index + 1) + " / " + notes.length;
   byId("feedback").textContent = "";
   notebook.classList.toggle("writing", writing);
@@ -62,6 +65,7 @@ function render() {
   paper.dataset.ink = writing ? "blue" : ["red", "blue", "green"][index];
   byId("entry").hidden = writing;
   byId("print").hidden = writing;
+  backToSearch.hidden = writing || !selectedQuery;
   document.querySelector(".turns").hidden = writing;
   byId("editor").hidden = !writing;
   byId("return").hidden = !writing;
@@ -121,6 +125,21 @@ function turn(step, bend = 0) {
 }
 byId("prev").onclick = () => turn(-1);
 byId("next").onclick = () => turn(1);
+// Only insert text from the samples. A query is always a literal substring.
+function highlight(container, text, query) {
+  const lower = text.toLowerCase();
+  let start = 0;
+  container.replaceChildren();
+  while (query) {
+    const pos = lower.indexOf(query, start);
+    if (pos < 0) break;
+    const mark = document.createElement("mark");
+    mark.textContent = text.slice(pos, pos + query.length);
+    container.append(text.slice(start, pos), mark);
+    start = pos + query.length;
+  }
+  container.append(text.slice(start));
+}
 function findNotes() {
   const query = search.value.trim().toLowerCase();
   const results = byId("results");
@@ -131,13 +150,20 @@ function findNotes() {
     const [title, body] = choose(note.zh, note.en);
     if (![title, body, note.date].some(text => text.toLowerCase().includes(query))) return;
     const result = document.createElement("button");
+    const heading = document.createElement("span");
     const date = document.createElement("small");
-    date.textContent = note.date;
-    result.append(title, date);
+    const snippet = document.createElement("span");
+    const paragraphs = body.split("\n\n");
+    const excerpt = paragraphs.find(part => part.toLowerCase().includes(query)) || paragraphs[0];
+    highlight(heading, title, query);
+    highlight(date, note.date, query);
+    highlight(snippet, excerpt, query);
+    result.append(heading, date, snippet);
     result.onclick = () => {
       writing = false;
       notebook.querySelector(".leaf")?.remove();
       index = i;
+      selectedQuery = query;
       render();
       byId("title").focus({ preventScroll: true });
       notebook.scrollIntoView({ block: "center" });
@@ -149,7 +175,21 @@ function findNotes() {
     ? choose("找到 " + count + " 篇示例", count === 1 ? "1 note found" : count + " notes found")
     : choose("示例里没找到，试试「苹果」。", "No match. Try “apple”.");
 }
-search.oninput = findNotes;
+search.oninput = () => {
+  if (selectedQuery) {
+    selectedQuery = "";
+    render();
+  }
+  findNotes();
+  if (search.value && search.getBoundingClientRect().bottom > innerHeight - 180) {
+    search.scrollIntoView({ block: "center", behavior: "instant" });
+  }
+};
+backToSearch.onclick = () => {
+  search.focus({ preventScroll: true });
+  search.select();
+  search.scrollIntoView({ block: "center" });
+};
 search.onkeydown = event => {
   if (!event.isComposing && event.key === "Enter") byId("results").firstElementChild?.click();
 };
@@ -167,6 +207,19 @@ byId("return").onclick = () => {
 };
 function syncDraft() {
   const empty = !draft.value.trim();
+  const editing = Boolean(draft.value || cleared);
+  // Keep this in-memory page open while the reader checks help or the store.
+  for (const link of destinations) {
+    if (editing) {
+      link.target = "_blank";
+      link.rel = "noopener";
+    } else {
+      link.removeAttribute("target");
+      link.removeAttribute("rel");
+    }
+  }
+  byId("write").querySelector("span").textContent = editing && !writing
+    ? choose("继续试写", "Resume") : choose("试写一页", "Try writing");
   byId("clear").hidden = !draft.value && !cleared;
   byId("clear").textContent = cleared ? choose("撤销清空", "Undo clear") : choose("清空", "Clear");
   byId("make").disabled = empty;
