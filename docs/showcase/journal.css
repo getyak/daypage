@@ -11,7 +11,8 @@ button, a { color: inherit; font: inherit; cursor: pointer; text-decoration: non
 button { background: transparent; border: 0; padding: 0 }
 button:disabled { cursor: default; opacity: .43 }
 button, .store, .wordmark { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px }
-[hidden], body:not(.ready) .interactive { display: none }
+[hidden] { display: none !important }
+body:not(.ready) .interactive { display: none }
 :focus-visible { outline: 3px solid #0057a0; outline-offset: 4px }
 a:hover:not(.wordmark, .store), button:not(:disabled):hover, summary:hover { text-decoration: underline; text-underline-offset: .3em }
 svg:not(.stamp) { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.7; fill: none; stroke-linejoin: round; stroke-linecap: round }
