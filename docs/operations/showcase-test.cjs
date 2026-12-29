@@ -1,0 +1,122 @@
+// Static showcase only. Serve docs/showcase and run with Playwright available.
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const { chromium } = require("playwright");
+const url = process.argv[2] || "http://127.0.0.1:8000/";
+const evidence = process.env.SHOWCASE_OUTPUT;
+
+async function verify(browser, width, height) {
+  const mobile = width < 800;
+  const page = await browser.newPage({
+    viewport: { width, height }, hasTouch: mobile,
+    reducedMotion: mobile ? "reduce" : "no-preference",
+  });
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("request", req => {
+    if (!req.url().startsWith(url) || req.method() !== "GET") errors.push(req.method());
+  });
+  page.on("response", response => {
+    if (response.status() >= 400) errors.push(response.status());
+  });
+  const capture = async (name, fullPage = false) => {
+    if (!evidence) return;
+    await page.screenshot({ path: evidence + "/" + name + "-" + width + ".jpg", fullPage, animations: "disabled", quality: 90 });
+  };
+  const bounds = async () => {
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  };
+  const file = async id => {
+    const [download] = await Promise.all([page.waitForEvent("download"), page.click(id)]);
+    return fs.readFileSync(await download.path());
+  };
+  await page.goto(url, { timeout: 90000 });
+  await page.waitForSelector("body.ready");
+  await page.locator(".wordmark img").evaluate(el => el.decode());
+  await bounds();
+  await capture("page", true);
+  const first = await page.textContent("#title");
+  await page.click("#next");
+  assert.match(await page.textContent("#title"), /书/);
+  if (mobile) assert.equal(await page.locator(".leaf").count(), 0);
+  await page.keyboard.press("ArrowRight");
+  assert.match(await page.textContent("#title"), /苹果/);
+  await page.click("#next");
+  assert.equal(await page.textContent("#title"), first);
+  const box = await page.locator(".page-head").first().boundingBox();
+  const start = box.x + box.width * .7;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(start, y);
+  await page.mouse.down();
+  await page.mouse.move(start - 95, y, { steps: 8 });
+  await page.mouse.up();
+  assert.match(await page.textContent("#title"), /书/);
+  await page.click("#prev");
+  await page.click("#prev");
+  assert.equal((await file("#export")).toString(), await page.textContent("#sample"));
+  await page.click("#language");
+  await page.waitForSelector('html[lang="en"]');
+  assert.match(await page.textContent("#title"), /apple/);
+  await bounds();
+  await capture("en", true);
+  await page.click("#print");
+  await page.waitForSelector("#save:visible");
+  await page.keyboard.press("Escape");
+  await page.click("#write");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "draft");
+  assert.ok(await page.isDisabled("#export") && await page.isDisabled("#make"));
+  const data = "\n第一行  \n\n# Coffee & tea\n<script>oops</script> 🌊\n".repeat(64);
+  await page.fill("#draft", data);
+  await page.click("#language");
+  await page.click("#return");
+  await page.click("#write");
+  assert.equal(await page.inputValue("#draft"), data);
+  await page.click("#make");
+  await page.getByText(/装不下/).waitFor();
+  assert.ok(await page.isHidden("#save"));
+  await page.click("#close");
+  assert.equal((await file("#export")).toString(), data);
+  await page.fill("#draft", "今天晚风很轻。\n\nSee you by the sea. 🌅");
+  await page.click("#make");
+  await page.waitForSelector("#save:visible");
+  await capture("card");
+  const png = await file("#save");
+  assert.equal(png.toString("ascii", 1, 4), "PNG");
+  assert.equal(png.readUInt32BE(16), 1080);
+  assert.equal(png.readUInt32BE(20), 1440);
+  await page.click("#close");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "make");
+  await page.click("#return");
+  await page.click("#light");
+  await page.waitForSelector('html.night #light[aria-pressed="true"]');
+  await capture("night", true);
+  await page.click("a[href='#tour']");
+  const controls = page.locator(".chapters button");
+  await controls.nth(1).click();
+  await page.keyboard.press("ArrowRight");
+  const visible = page.locator("#screens img:visible");
+  assert.ok((await visible.getAttribute("src")).includes("archive"));
+  await visible.evaluate(el => el.decode());
+  await bounds();
+  await page.reload({ timeout: 90000 });
+  await page.click("#write");
+  assert.equal(await page.inputValue("#draft"), "");
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log("PASS", width, height);
+}
+
+(async () => {
+  const browser = await chromium.launch({
+    channel: process.env.SHOWCASE_CHANNEL || undefined,
+    proxy: process.env.SHOWCASE_PROXY ? { server: process.env.SHOWCASE_PROXY } : undefined,
+    args: ["--disable-quic"],
+  });
+  try {
+    for (const [width, height] of [[390, 844], [1440, 900], [320, 720], [768, 1024], [900, 800], [1280, 720], [1920, 1080]]) {
+      await verify(browser, width, height);
+    }
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

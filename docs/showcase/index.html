@@ -15,8 +15,12 @@
   <meta property="og:image:alt" content="DayPage，一本摊开在海边落日里的随身笔记本">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./daypage.png">
+  <link rel="preload" as="image" href="./media/coast.webp" media="(max-width: 880px)" fetchpriority="high">
+  <link rel="preload" as="image" href="./bay.webp" media="(min-width: 881px)" fetchpriority="high">
   <link rel="stylesheet" href="./journal.css">
   <script defer src="./journal.js"></script>
+  <script defer src="./paper.js"></script>
+  <script defer src="./postcard.js"></script>
 </head>
 <body>
   <svg hidden xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -26,53 +30,63 @@
   </svg>
   <main>
     <div class="landscape">
+      <div class="scenery" aria-hidden="true"></div>
       <header id="top">
         <a href="#top" class="wordmark"><img src="./daypage.png" alt="" width="42" height="42">DayPage</a>
         <nav aria-label="DayPage">
+          <a href="#tour" data-en="Explore">看应用</a>
           <a href="#about" data-en="About">关于</a>
-          <a href="https://github.com/getyak/daypage">GitHub</a>
           <button id="language" class="interactive" lang="en">English</button>
+          <button id="light" class="interactive" aria-label="夜色" data-label="Night sky" aria-pressed="false">
+            <svg aria-hidden="true"><use href="./media/icons.svg#moon"/></svg>
+          </button>
         </nav>
       </header>
       <div class="spread">
         <section class="intro">
           <h1><span data-en="Little things">有些小事，</span><br><span data-en="worth keeping.">想记得久一点。</span></h1>
-          <p data-en="Words, photos and recordings on your device. A notebook without a sign-up screen.">一本随身的本地笔记本。文字、照片、录音都留在设备上，打开就能记。</p>
+          <p data-en="Write a line, add a photo, record a voice. Your notebook stays on your device. No sign-up.">写一句话，拍一张照，录下声音。&#10;一本留在设备里的笔记本，无需注册。</p>
           <div class="actions">
             <a class="store" href="https://apps.apple.com/app/id6762390618">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M17.1 1c0 2.8-2.3 5.3-5.1 5.1C11.9 3.5 14.4 1.1 17.1 1ZM21.7 16.8c-.6 1.9-2.8 6.2-5.1 6.2-1.4 0-2.3-.9-4.1-.9s-2.9.9-4.2.9C5.1 23 2 16.4 2 12.6c0-3.9 2.6-6.4 5.8-6.4 1.7 0 3.2 1 4.3 1 1 0 2.8-1.1 4.8-1.1 1.5 0 3.5.6 4.7 2.4-4.2 2.5-3.5 7 .1 8.3Z"/></svg>
-              <span data-en="App Store">在 App Store 下载</span>
+              <span data-en="Download on the App Store">在 App Store 下载</span><span lang="en" class="compact">App Store</span>
             </a>
             <button id="write" class="interactive"><svg aria-hidden="true"><use href="#pen"/></svg><span data-en="Try writing">试写一页</span></button>
           </div>
+          <small class="availability" data-en="Free for iPhone and iPad · iOS 16.1+">免费下载 · iPhone 与 iPad · iOS 16.1+</small>
         </section>
-        <section class="notebook" id="notebook" aria-labelledby="kind">
+        <section class="notebook" id="notebook" aria-labelledby="kind" aria-keyshortcuts="ArrowLeft ArrowRight">
           <div class="paper">
             <div class="page-head">
               <div>
-                <span id="kind">示例笔记</span>
+                <span id="kind">示例笔记</span><span class="hint interactive" data-en=" · Swipe"> · 左右滑动翻页</span>
                 <time id="date" datetime="2026-10-28">2026 年 10 月 28 日</time>
               </div>
               <svg class="stamp" viewBox="0 0 112 90" aria-hidden="true">
                 <g fill="none" stroke="currentColor">
                   <circle cx="70" cy="45" r="39"/><circle cx="70" cy="45" r="35" stroke-dasharray="1 2"/>
                   <path d="M1 40q12-7 25 0t24 0M1 46q12-7 25 0t24 0M1 52q12-7 25 0t24 0"/>
-                  <g stroke-width="1.5" stroke-linecap="round">
+                  <g id="sunset" stroke-width="1.5" stroke-linecap="round">
                     <path d="M59 45a11 11 0 0 1 22 0M54 45h32M70 28v-4m12 9 3-3m-27 3-3-3M55 50h30m-26 5h22m-17 5h12"/>
                   </g>
+                  <use id="motif" x="54" y="26" width="32" height="32" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
                 </g>
                 <text x="70" y="72" text-anchor="middle" fill="currentColor" font-size="8" letter-spacing="1.2">DayPage</text>
               </svg>
             </div>
             <article id="entry" aria-live="polite" aria-atomic="true">
               <h2 id="title">日落前的一小段路</h2>
-              <p id="body">散步时听了半集播客。走到海边，摘下耳机，买了罐啤酒等日落。
+              <p id="body" class="prose">散步时听了半集播客。走到海边，摘下耳机，买了罐啤酒等日落。
 
 后半集留给明天的路。</p>
             </article>
+            <button class="preview interactive" id="print" aria-haspopup="dialog">
+              <span aria-hidden="true"></span><span data-en="Preview postcard">预览明信片</span>
+            </button>
             <div hidden id="editor">
               <textarea rows="5" id="draft" aria-labelledby="kind" aria-describedby="notice" autocomplete="off" placeholder="今天，想记住什么？"></textarea>
-              <p id="notice" data-en="Stays on this page until you reload or leave. Download to keep it.">试写只在本页保留，刷新或离开前请下载。</p>
+              <p id="notice" data-en="Your words stay on this page. Download before you leave or reload.">试写不会上传，刷新或离开前请下载。</p>
+              <button id="make" disabled aria-haspopup="dialog"><svg aria-hidden="true"><use href="./media/icons.svg#image"/></svg><span data-en="Make a postcard">做成明信片</span></button>
             </div>
             <div class="tools interactive">
               <div class="turns">
@@ -83,14 +97,49 @@
               <button id="return" hidden data-en="Back to notes">返回示例</button>
               <button id="export"><svg aria-hidden="true"><use href="#download"/></svg><span data-en="Download .md">下载 .md</span></button>
             </div>
+            <p id="feedback" role="status"></p>
           </div>
         </section>
       </div>
     </div>
+    <section id="tour" aria-labelledby="tour-title">
+      <div class="tour-copy">
+        <h2 id="tour-title" data-en="Find a day by a single word.">记得一个词，就能找到那天。</h2>
+        <div class="chapters">
+          <button disabled aria-pressed="true" aria-controls="screens">
+            <span data-en="Write it down">随手记一笔</span>
+            <small data-en="Start with a single line. Add a photo or record a voice note right where you write.">不想起标题，就从一句话写起。照片和声音也能放在一起。</small>
+          </button>
+          <button disabled aria-pressed="false" aria-controls="screens">
+            <span data-en="Browse by month">按月份翻回去</span>
+            <small data-en="Only remember the month? Pick it in the sidebar to return to those days.">只记得是十一月？从侧边栏选中那个月，回去慢慢看。</small>
+          </button>
+          <button disabled aria-pressed="false" aria-controls="screens">
+            <span data-en="Look through the archive">在归档里找</span>
+            <small data-en="Filter by photos, recordings or files. Or search for a word that stayed with you.">筛选照片、语音和文件，或搜一个还记得的词。</small>
+          </button>
+        </div>
+      </div>
+      <div class="stage">
+        <div id="screens" aria-live="polite">
+          <img src="./media/diary.webp" width="720" height="1564" loading="lazy" decoding="async" alt="DayPage 日记界面的文字记录和底部录音入口" data-alt="The DayPage diary, with notes and voice capture">
+          <img src="./media/sidebar.webp" width="720" height="1564" loading="lazy" decoding="async" alt="侧边栏的月份目录" data-alt="The month picker in the sidebar" hidden>
+          <img src="./media/archive.webp" width="720" height="1564" loading="lazy" decoding="async" alt="归档中的搜索和附件筛选" data-alt="Archive search and attachment filters" hidden>
+        </div>
+        <p data-en="DayPage on iPhone · Chinese interface">DayPage · iPhone 实际界面</p>
+      </div>
+      <a class="get" href="https://apps.apple.com/app/id6762390618"><span data-en="Get DayPage on the App Store">在 App Store 获取 DayPage</span><svg aria-hidden="true"><use href="./media/icons.svg#arrow-up-right"/></svg></a>
+    </section>
     <section id="about">
       <h2 data-en="A notebook you can take with you.">笔记，也是你能带走的文件。</h2>
       <div>
         <p data-en="Write a line, take a photo or record a thought in DayPage. Browse by date or search words you remember. Export the Markdown files and attachments to keep a copy.">在 DayPage 里，写一句，拍张照，或录一段声音。按日期翻回去，记得几个字也能搜到。导出 Markdown 和附件，就能自己留一份。</p>
+        <details class="interactive">
+          <summary data-en="What does a Markdown file look like?">下载的 Markdown 文件长什么样？</summary>
+          <p data-en="Here’s the text of the current example. Open the file in any text editor.">这是当前示例的文件内容，下载后用文字编辑器就能打开。</p>
+          <pre id="sample"></pre>
+          <button id="take" class="interactive"><svg aria-hidden="true"><use href="#download"/></svg><span data-en="Get this example">下载这篇示例</span></button>
+        </details>
         <details>
           <summary data-en="Where do my notes go?">笔记会发到哪里？</summary>
           <p data-en="The app keeps your notebook on your device. AI is optional. If you connect an AI provider, review the selected notes before sending them to that service. This website never sends your draft anywhere.">App 把笔记存放在设备上。AI 对话需自行配置，发送前可检查交给服务商的笔记范围。网页试写内容不会上传。</p>
@@ -99,13 +148,24 @@
           <summary data-en="Which devices can I use?">可以在哪些设备上用？</summary>
           <p data-en="Get DayPage for iPhone and iPad running iOS or iPadOS 16.1 or later. Availability varies by App Store region. The three pages here are adapted examples.">支持 iPhone 与 iPad，需要 iOS 或 iPadOS 16.1 及以上版本。可下载地区以当地 App Store 为准。网页中的三篇笔记经过改写，仅供体验。</p>
         </details>
+        <a class="get" href="https://apps.apple.com/app/id6762390618"><span data-en="Get DayPage on the App Store">在 App Store 获取 DayPage</span><svg aria-hidden="true"><use href="./media/icons.svg#arrow-up-right"/></svg></a>
       </div>
     </section>
   </main>
   <footer>
-    <span>DayPage</span>
-    <a href="https://github.com/getyak/daypage/blob/main/docs/legal/ios-privacy.md" data-en="iOS privacy">iOS 隐私政策</a>
-    <a href="https://github.com/getyak/daypage/blob/main/docs/legal/ios-support.md" data-en="Support">使用帮助</a>
+    <a href="#top" class="brand">DayPage</a>
+    <a href="https://github.com/getyak/daypage">GitHub</a>
+    <a href="./privacy.html" data-en="iOS privacy">iOS 隐私政策</a>
+    <a href="./support.html" data-en="Support">使用帮助</a>
   </footer>
+  <dialog id="postcard" aria-labelledby="card-title">
+    <div class="card-head">
+      <h2 id="card-title" data-en="Seaside postcard">海边明信片</h2>
+      <button id="close" aria-label="关闭" data-label="Close" autofocus><svg aria-hidden="true"><use href="./media/icons.svg#x"/></svg></button>
+    </div>
+    <canvas width="1080" height="1440" role="img" aria-label="明信片预览" data-label="Postcard preview"></canvas>
+    <p role="status"></p>
+    <button class="store" id="save"><svg aria-hidden="true"><use href="#download"/></svg><span data-en="Save image">保存图片</span></button>
+  </dialog>
 </body>
 </html>
