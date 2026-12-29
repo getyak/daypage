@@ -5,6 +5,9 @@ const canvas = postcard.querySelector("canvas");
 const message = postcard.querySelector("p");
 const save = byId("save");
 const photo = byId("seascape");
+const palettes = byId("palettes");
+const colors = Array.from(palettes.querySelectorAll("button"));
+let cardText = "";
 let revision = 0;
 
 // Preserve hard breaks. Prefer intact words and keep joined emoji together.
@@ -45,7 +48,8 @@ function paintCoast(ctx) {
   if (photo?.complete && photo.naturalWidth) {
     const crop = 1008 * photo.naturalHeight / 1368;
     ctx.drawImage(photo, photo.naturalWidth * .38 - crop / 2, 0, crop, photo.naturalHeight, 36, 36, 1008, 1368);
-    return;
+    // The sun in both responsive crops sits above the same point on the bay.
+    return [547, 849, 54];
   }
   const sky = ctx.createLinearGradient(0, 36, 0, 1404);
   sky.addColorStop(0, "#bbd5e8");
@@ -62,20 +66,52 @@ function paintCoast(ctx) {
     const half = (65 + 25 * Math.sin(i * 7)) * (1 - i / 26);
     ctx.fillRect(720 - half + 26 * Math.sin(i * 4), 978 + 11 * i, 2 * half, 3);
   }
+  return [720, 840, 69];
 }
 
-function draw(text) {
+function starlight(ctx, [x, y, radius]) {
+  const wash = ctx.createLinearGradient(0, 36, 0, 1404);
+  wash.addColorStop(0, "#051a36f5");
+  wash.addColorStop(.46, "#102b53e8");
+  wash.addColorStop(.63, "#30285894");
+  wash.addColorStop(1, "#03192e87");
+  ctx.fillStyle = wash;
+  ctx.fillRect(36, 36, 1008, 1368);
+  const moon = ctx.createRadialGradient(x, y, 0, x, y, 4 * radius);
+  moon.addColorStop(0, "#fffae9");
+  moon.addColorStop(.249, "#fff3cfe8");
+  moon.addColorStop(.256, "#ffdda450");
+  moon.addColorStop(1, "#ffdda400");
+  ctx.fillStyle = moon;
+  ctx.fillRect(36, 36, 1008, 1368);
+  // Keep the stars deterministic and clear of the lettering.
+  for (let i = 0; i < 82; i++) {
+    const x = 54 + 972 * (.5 + .5 * Math.sin(87.3 * i));
+    const y = 50 + 748 * ((i * .618034) % 1);
+    if (x > 84 && x < 995 && y > 82 && y < 704) continue;
+    ctx.fillStyle = i % 3 ? "#f8f4deaa" : "#fff0be";
+    ctx.beginPath();
+    ctx.arc(x, y, 1.4 + i % 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function draw(text, dark) {
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#fffdf4";
+  ctx.fillStyle = dark ? "#0a1f34" : "#fffdf4";
   ctx.fillRect(0, 0, 1080, 1440);
-  paintCoast(ctx);
-  const veil = ctx.createLinearGradient(0, 36, 0, 842);
-  veil.addColorStop(0, "#fffaf4ca");
-  veil.addColorStop(.62, "#fffaf477");
-  veil.addColorStop(1, "#fffaf400");
-  ctx.fillStyle = veil;
-  ctx.fillRect(36, 36, 1008, 806);
-  ctx.fillStyle = "#173954";
+  const sun = paintCoast(ctx);
+  if (dark) {
+    starlight(ctx, sun);
+  } else {
+    const veil = ctx.createLinearGradient(0, 36, 0, 842);
+    veil.addColorStop(0, "#fffaf4ca");
+    veil.addColorStop(.62, "#fffaf477");
+    veil.addColorStop(1, "#fffaf400");
+    ctx.fillStyle = veil;
+    ctx.fillRect(36, 36, 1008, 806);
+  }
+  ctx.fillStyle = dark ? "#fff4d8" : "#173954";
   ctx.font = "bold 46px Georgia, serif";
   ctx.fillText("DayPage", 96, 145);
   ctx.font = "33px Georgia, serif";
@@ -96,20 +132,29 @@ function draw(text) {
 function error() {
   message.textContent = choose("图片生成失败。请重试或返回下载 .md。", "Couldn't make the image. Try again or go back to download the .md file.");
 }
-function preview(text) {
-  if (!text) return;
+function recolor(dark) {
   revision++;
-  canvas.hidden = save.hidden = true;
   message.textContent = "";
-  postcard.showModal();
+  colors.forEach((button, i) => button.setAttribute("aria-pressed", String(i === Number(dark))));
   try {
-    if (text.length > 1200 || !draw(text)) {
+    if (cardText.length > 1200 || !draw(cardText, dark)) {
+      canvas.hidden = save.hidden = palettes.hidden = true;
       message.textContent = choose("这段话装不下一张明信片。返回下载完整的 .md，或挑几句话再试。", "This entry won’t fit. Go back to download the full .md file, or try a shorter passage.");
       return;
     }
-    save.hidden = canvas.hidden = false;
-  } catch { error(); }
+    palettes.hidden = save.hidden = canvas.hidden = false;
+  } catch {
+    canvas.hidden = save.hidden = palettes.hidden = true;
+    error();
+  }
 }
+function preview(text) {
+  if (!text) return;
+  cardText = text;
+  recolor(document.documentElement.classList.contains("night"));
+  postcard.showModal();
+}
+colors.forEach((button, i) => { button.onclick = () => recolor(i === 1); });
 byId("make").onclick = () => preview(draft.value.trim());
 byId("print").onclick = () => preview(byId("body").textContent);
 save.onclick = () => {
@@ -135,6 +180,7 @@ postcard.onclick = event => {
 };
 postcard.onclose = () => {
   if (postcard.open) return;
+  cardText = "";
   onBackdrop = false;
   revision++;
   canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
