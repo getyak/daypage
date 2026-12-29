@@ -92,6 +92,18 @@ async function verify(browser, width, height) {
     assert.ok((await page.locator("#next").boundingBox()).height >= 44);
   }
   await capture("page", true);
+  if (width === 390) {
+    await page.click('a[href="#tour"]');
+    await page.click("#language");
+    await page.goBack();
+    await page.waitForSelector('html[lang="zh-CN"]');
+    assert.match(await page.title(), /有些小事/);
+    await page.goForward();
+    await page.waitForSelector('html[lang="en"]');
+    assert.match(await page.title(), /Little things/);
+    await page.goBack();
+    await page.waitForSelector('html[lang="zh-CN"]');
+  }
   if (mobile) {
     assert.ok(await page.locator("footer a").evaluateAll(links => links.every(a =>
       a.getBoundingClientRect().width >= 44 && a.getBoundingClientRect().height >= 44)));
@@ -273,18 +285,18 @@ async function verify(browser, width, height) {
     await page.getByRole("link", { name: "Support", exact: true }).click();
     assert.equal(new URL(page.url()).hash, "#en");
     assert.equal(await page.locator("h1:visible").textContent(), "iOS Support");
-    await page.click('nav a[href="#zh"]');
+    await page.click('nav a[lang="zh-CN"]');
     await page.waitForSelector('html[lang="zh-CN"]');
     assert.equal(await page.title(), "DayPage · iOS 支持");
     assert.equal(await page.locator("h1:visible").textContent(), "iOS 支持");
     await capture("help-zh");
-    await page.click('nav a[href="#en"]');
+    await page.click('nav a[lang="en"]');
     await page.locator("#en a[href$='privacy.html#en']").click();
     assert.equal(new URL(page.url()).hash, "#en");
     await page.getByRole("heading", { name: "Local notebook" }).waitFor();
     await page.locator("#en").getByText(/Effective date \d{4}-\d{2}-\d{2}/).waitFor();
     const effective = await page.locator("#en p").first().textContent();
-    await page.click('nav a[href="#zh"]');
+    await page.click('nav a[lang="zh-CN"]');
     assert.ok((await page.locator("#zh p").first().textContent()).endsWith(effective.slice(-10)));
     await bounds();
   }

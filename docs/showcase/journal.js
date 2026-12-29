@@ -21,7 +21,8 @@ const notes = [
 
 let index = 0;
 let writing = false;
-let english = new URLSearchParams(location.search).get("lang") === "en";
+const englishURL = () => new URLSearchParams(location.search).get("lang") === "en";
+let english = englishURL();
 const draft = byId("draft");
 const copy = document.querySelectorAll("[data-en]");
 const labels = document.querySelectorAll("[data-label]");
@@ -97,6 +98,12 @@ byId("language").onclick = () => {
   history.replaceState(null, "", url);
   translate();
 };
+window.addEventListener("popstate", () => {
+  const restored = englishURL();
+  if (restored === english) return;
+  english = restored;
+  translate();
+});
 function turn(step, bend = 0) {
   if (writing) return;
   // Commit immediately so quick turns, downloads and assistive technology agree.
