@@ -4,7 +4,7 @@ const postcard = byId("postcard");
 const canvas = postcard.querySelector("canvas");
 const message = postcard.querySelector("p");
 const save = byId("save");
-const photo = new Image();
+const photo = byId("seascape");
 let revision = 0;
 
 // Preserve hard breaks. Prefer intact words and keep joined emoji together.
@@ -39,12 +39,36 @@ function layout(context, text, size) {
   return rows;
 }
 
+function paintCoast(ctx) {
+  // Use the exact responsive art already visible. A slow or missing asset
+  // must never block the save action or replace the preview after it opens.
+  if (photo?.complete && photo.naturalWidth) {
+    const crop = 1008 * photo.naturalHeight / 1368;
+    ctx.drawImage(photo, photo.naturalWidth * .38 - crop / 2, 0, crop, photo.naturalHeight, 36, 36, 1008, 1368);
+    return;
+  }
+  const sky = ctx.createLinearGradient(0, 36, 0, 1404);
+  sky.addColorStop(0, "#bbd5e8");
+  sky.addColorStop(.68, "#ffd8b6");
+  sky.addColorStop(.681, "#789eb9");
+  sky.addColorStop(1, "#183e60");
+  ctx.fillStyle = sky;
+  ctx.fillRect(36, 36, 1008, 1368);
+  ctx.fillStyle = "#fff3c5";
+  ctx.beginPath();
+  ctx.arc(720, 840, 69, 0, Math.PI * 2);
+  ctx.fill();
+  for (let i = 0; i < 24; i++) {
+    const half = (65 + 25 * Math.sin(i * 7)) * (1 - i / 26);
+    ctx.fillRect(720 - half + 26 * Math.sin(i * 4), 978 + 11 * i, 2 * half, 3);
+  }
+}
+
 function draw(text) {
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = "#fffdf4";
   ctx.fillRect(0, 0, 1080, 1440);
-  const crop = 1008 * photo.naturalHeight / 1368;
-  ctx.drawImage(photo, photo.naturalWidth * .38 - crop / 2, 0, crop, photo.naturalHeight, 36, 36, 1008, 1368);
+  paintCoast(ctx);
   const veil = ctx.createLinearGradient(0, 36, 0, 842);
   veil.addColorStop(0, "#fffaf4ca");
   veil.addColorStop(.62, "#fffaf477");
@@ -72,21 +96,17 @@ function draw(text) {
 function error() {
   message.textContent = choose("图片生成失败。请重试或返回下载 .md。", "Couldn't make the image. Try again or go back to download the .md file.");
 }
-async function preview(text) {
-  const request = ++revision;
+function preview(text) {
   if (!text) return;
+  revision++;
   canvas.hidden = save.hidden = true;
-  message.textContent = choose("正在绘制…", "Making your postcard…");
+  message.textContent = "";
   postcard.showModal();
   try {
-    if (!photo.naturalWidth) photo.src = "./bay.webp";
-    await photo.decode();
-    if (request !== revision || !postcard.open) return;
     if (text.length > 1200 || !draw(text)) {
       message.textContent = choose("这段话装不下一张明信片。返回下载完整的 .md，或挑几句话再试。", "This entry won’t fit. Go back to download the full .md file, or try a shorter passage.");
       return;
     }
-    message.textContent = "";
     save.hidden = canvas.hidden = false;
   } catch { error(); }
 }

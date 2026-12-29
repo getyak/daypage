@@ -10,6 +10,6 @@ Serve locally with `python3 -m http.server 8000 --bind 127.0.0.1 --directory doc
 
 Before publication, test the site at mobile and desktop widths with and without reduced motion. Cycle the three notes both ways, switch language mid-draft, return to the examples and reopen the draft. Check that an empty draft cannot download, that the downloaded text matches the input and that a reload starts fresh. Check keyboard focus and inspect the mobile and desktop layout. Validate the App Store ID and the iOS privacy and support links.
 
-Also verify horizontal swipe and vertical scrolling, arrow keys, fast repeated turns, the three app screens, day and night contrast, dialog focus and Escape. Try a short and an oversized postcard. Check for requests carrying draft content.
+Also verify horizontal swipe and vertical scrolling, arrow keys, fast repeated turns, the three app screens, day and night contrast, dialog focus and Escape. Try a short and an oversized postcard. After loading the site, disable the network and save an image. The postcard should reuse the displayed coastal art. If the art failed to load, a simple sunset drawn in the browser should still be downloadable. Check for requests carrying draft content.
 
 The publication branch is `gh-pages`. Publish only the contents of `docs/showcase` from a reviewed main commit. Verify the public URL, the files against that commit and the language and download interactions. To roll back, publish the last verified tree in a new commit.

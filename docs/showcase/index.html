@@ -30,7 +30,12 @@
   </svg>
   <main>
     <div class="landscape">
-      <div class="scenery" aria-hidden="true"></div>
+      <div class="scenery" aria-hidden="true">
+        <picture>
+          <source media="(max-width: 880px)" srcset="./media/coast.webp">
+          <img id="seascape" src="./bay.webp" alt="" fetchpriority="high">
+        </picture>
+      </div>
       <header id="top">
         <a href="#top" class="wordmark"><img src="./daypage.png" alt="" width="42" height="42">DayPage</a>
         <nav aria-label="DayPage">
