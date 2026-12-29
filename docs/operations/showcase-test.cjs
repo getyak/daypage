@@ -5,6 +5,35 @@ const { chromium } = require("playwright");
 const url = process.argv[2] || "http://127.0.0.1:8000/";
 const evidence = process.env.SHOWCASE_OUTPUT;
 
+async function offline(browser, missingArt) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const sea = [];
+  page.on("request", req => {
+    if (/\/(bay|coast)\.webp/.test(req.url())) sea.push(new URL(req.url()).pathname.split("/").pop());
+  });
+  if (missingArt) await page.route("**/coast.webp", route => route.abort());
+  await page.goto(url, { timeout: 90000 });
+  if (!missingArt) await page.locator("#seascape").evaluate(img => img.decode());
+  // A browser can retry the failed preload before it encounters the thumbnail.
+  assert.deepEqual([...new Set(sea)], ["coast.webp"]);
+  const initial = sea.slice();
+  await page.context().setOffline(true);
+  await page.click("#write");
+  await page.fill("#draft", "海边的晚风。");
+  await page.click("#make");
+  await page.waitForSelector("#save:visible");
+  const detailed = await page.locator("canvas").evaluate(canvas => {
+    const row = canvas.getContext("2d").getImageData(100, 1300, 880, 1).data;
+    return new Set(row.filter((_, i) => i % 4 === 2)).size > 1;
+  });
+  assert.equal(detailed, !missingArt);
+  const [png] = await Promise.all([page.waitForEvent("download"), page.click("#save")]);
+  assert.equal(fs.readFileSync(await png.path()).toString("ascii", 1, 4), "PNG");
+  assert.deepEqual(sea, initial);
+  await page.close();
+  console.log("PASS offline postcard", missingArt ? "fallback" : "mobile artwork");
+}
+
 async function verify(browser, width, height) {
   const mobile = width < 800;
   const page = await browser.newPage({
@@ -151,6 +180,8 @@ async function verify(browser, width, height) {
     args: ["--disable-quic"],
   });
   try {
+    await offline(browser, false);
+    await offline(browser, true);
     for (const [width, height] of [[390, 844], [1440, 900], [320, 720], [768, 1024], [900, 800], [1280, 720], [1920, 1080]]) {
       await verify(browser, width, height);
     }

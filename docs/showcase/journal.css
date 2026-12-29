@@ -27,18 +27,27 @@ svg:not(.stamp) { width: 20px; height: 20px; stroke: currentColor; stroke-width:
   overflow-x: clip;
 }
 .scenery {
-  --view: url("./bay.webp");
+  --anchor: 51% 32%;
   --blur: url(data:image/webp;base64,UklGRtgAAABXRUJQVlA4IMwAAACwBgCdASooABcAPs1WpEunpKOhsBqqqPAZiWQAv2uCYMwMXsKcVsmsLT08LdQxcuBrCugW0lNPxO58ZEwp2gD+7TObegaJT7cZcMPKcbiStB4F9Vsi5wFw5wcL62tl56WuK5/eCkgUVDVb+yGcN+RyKgcT3xhzZRFLAI/vEel57RKX8yPIRZB1t0dtEV/BSBVX/Sl48nn10sFOxVYJHwsaQEwF30JkQrJimKablPDG+CzVulpZjAi/fd35vOlX/deJfdbsxJ9NQxc8AAA=);
   position: absolute;
   inset: 0;
   z-index: -1;
   background-color: #cfe1ec;
-  background-image: var(--view), var(--blur);
+  background-image: var(--blur);
   background-repeat: no-repeat;
   background-size: cover;
-  background-position: 51% 32%;
+  background-position: var(--anchor);
+}
+#seascape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--anchor);
 }
 .scenery::before, .scenery::after {
+  z-index: 1;
   content: "";
   position: absolute;
   inset: 0;
@@ -149,8 +158,7 @@ footer .brand { margin-right: auto; font: bold 20px Georgia, serif }
     min-height: auto;
   }
   .scenery {
-    --view: url("./media/coast.webp");
-    background-position: 20% top;
+    --anchor: 20% top;
     height: 598px;
     mask-image: linear-gradient(black 85%, transparent);
   }
