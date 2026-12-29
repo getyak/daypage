@@ -7,10 +7,10 @@ import sys
 DOCS = Path(__file__).resolve().parents[1]
 
 
-def link(match):
+def link(match, language):
     label, target = match.groups()
     if target in ("ios-privacy.md", "ios-support.md"):
-        target = "./" + target[4:-3] + ".html"
+        target = "./" + target[4:-3] + ".html" + language
     elif not target.startswith("https://"):
         raise ValueError(target)
     return f'<a href="{target}">{label}</a>'
@@ -20,12 +20,14 @@ def render(source):
     title, *paragraphs = escape(source.strip()).split("\n\n")
     title = title.removeprefix("# ")
     body = []
+    fragment = ""
     for paragraph in paragraphs:
         if paragraph == "---":
+            fragment = "#en"
             body.append('</section>\n<section id="en" lang="en">')
             continue
         tag = "h2" if paragraph.startswith("## ") else "p"
-        text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", link, paragraph.removeprefix("## "))
+        text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", lambda m: link(m, fragment), paragraph.removeprefix("## "))
         body.append(f"<{tag}>{text}</{tag}>")
     content = "\n".join(body)
     return f"""<!doctype html>

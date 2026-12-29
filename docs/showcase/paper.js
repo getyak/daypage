@@ -43,13 +43,18 @@ function swipe(surface, advance, preview) {
     if (commit) advance(dx < 0 ? 1 : -1, pull);
   });
   surface.addEventListener("pointercancel", stop);
-  surface.addEventListener("lostpointercapture", stop);
+  // Touch starts with implicit capture on a child. Its bubbling release
+  // during the transfer to the sheet must not cancel the horizontal drag.
+  surface.addEventListener("lostpointercapture", event => {
+    if (event.target === surface && drag?.id === event.pointerId) stop();
+  });
   surface.addEventListener("pointerleave", () => { if (!drag?.locked) stop(); });
 }
 
 swipe(notebook, turn, true);
+const modified = event => event.altKey || event.metaKey || event.ctrlKey || event.shiftKey;
 notebook.addEventListener("keydown", event => {
-  if (writing || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+  if (writing || modified(event)) return;
   if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
     event.preventDefault();
     turn(event.key === "ArrowLeft" ? -1 : 1);
@@ -122,7 +127,7 @@ for (const [i, button] of chapters.entries()) {
   button.disabled = false;
   button.onclick = () => reveal(i);
   button.onkeydown = event => {
-    if (!["ArrowLeft", "ArrowRight", "ArrowDown", "ArrowUp"].includes(event.key)) return;
+    if (modified(event) || !["ArrowLeft", "ArrowRight", "ArrowDown", "ArrowUp"].includes(event.key)) return;
     event.preventDefault();
     const step = ["ArrowRight", "ArrowDown"].includes(event.key) ? 1 : -1;
     const next = (i + step + chapters.length) % chapters.length;

@@ -14,7 +14,14 @@ async function verify(browser, width, height) {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   page.on("request", req => {
-    if (!req.url().startsWith(url) || req.method() !== "GET") errors.push(req.method());
+    const request = new URL(req.url());
+    const base = new URL(url);
+    const path = request.pathname.slice(base.pathname.length);
+    if (!req.url().startsWith(url) || req.method() !== "GET" || req.postData() ||
+        (request.search && request.search !== "?lang=en") ||
+        !/^(?:(?:media\/)?[a-z-]+\.(?:png|svg|css|js|webp|html))?$/.test(path)) {
+      errors.push("Unexpected request");
+    }
   });
   page.on("response", response => {
     if (response.status() >= 400) errors.push(response.status());
@@ -55,10 +62,26 @@ async function verify(browser, width, height) {
   await page.mouse.up();
   assert.match(await page.textContent("#title"), /书/);
   await page.click("#prev");
+  if (mobile) {
+    // Chromium touch emulation exercises the input stack, including pan-y.
+    const session = await page.context().newCDPSession(page);
+    await handle.scrollIntoViewIfNeeded();
+    const head = await handle.boundingBox();
+    const points = dx => [{ x: Math.round(head.x + head.width * .8 - dx), y: Math.round(head.y + 18) }];
+    const send = (type, touchPoints) => session.send("Input.dispatchTouchEvent", { type, touchPoints });
+    await send("touchStart", points(0));
+    for (const dx of [20, 48, 86]) await send("touchMove", points(dx));
+    await send("touchEnd", []);
+    await session.detach();
+    await page.getByRole("heading", { name: "合上书的时候" }).waitFor();
+    await page.click("#prev");
+  }
   await page.click("#prev");
   assert.equal((await file("#export")).toString(), await page.textContent("#sample"));
   await page.click("#language");
   await page.waitForSelector('html[lang="en"]');
+  const fragments = () => page.locator("footer a[data-en]").evaluateAll(links => links.map(link => link.hash));
+  assert.deepEqual(await fragments(), ["#en", "#en"]);
   assert.match(await page.textContent("#title"), /apple/);
   await bounds();
   await capture("en", true);
@@ -71,6 +94,7 @@ async function verify(browser, width, height) {
   const data = "\n第一行  \n\n# Coffee & tea\n<script>oops</script> 🌊\n".repeat(64);
   await page.fill("#draft", data);
   await page.click("#language");
+  assert.deepEqual(await fragments(), ["", ""]);
   await page.click("#return");
   await page.click("#write");
   assert.equal(await page.inputValue("#draft"), data);
@@ -96,6 +120,8 @@ async function verify(browser, width, height) {
   await page.click("a[href='#tour']");
   const controls = page.locator(".chapters button");
   await controls.nth(1).click();
+  await page.keyboard.press("Shift+ArrowRight");
+  assert.equal(await controls.nth(1).getAttribute("aria-pressed"), "true");
   await page.keyboard.press("ArrowRight");
   const visible = page.locator("#screens img:visible");
   assert.ok((await visible.getAttribute("src")).includes("archive"));
@@ -104,6 +130,15 @@ async function verify(browser, width, height) {
   await page.reload({ timeout: 90000 });
   await page.click("#write");
   assert.equal(await page.inputValue("#draft"), "");
+  if (width === 390) {
+    await page.click("#language");
+    await page.getByRole("link", { name: "Support", exact: true }).click();
+    assert.equal(new URL(page.url()).hash, "#en");
+    await page.locator("#en a[href$='privacy.html#en']").click();
+    assert.equal(new URL(page.url()).hash, "#en");
+    await page.getByRole("heading", { name: "Local notebook" }).waitFor();
+    await bounds();
+  }
   assert.deepEqual(errors, []);
   await page.close();
   console.log("PASS", width, height);

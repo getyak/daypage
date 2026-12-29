@@ -26,6 +26,7 @@ const draft = byId("draft");
 const copy = document.querySelectorAll("[data-en]");
 const labels = document.querySelectorAll("[data-label]");
 const screenshots = document.querySelectorAll("#screens img");
+const readingLinks = document.querySelectorAll("footer a[href^='./']");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const paper = document.querySelector(".paper");
 const notebook = byId("notebook");
@@ -73,7 +74,7 @@ function translate() {
   for (const el of copy) el.textContent = choose(el.dataset.zh, el.dataset.en);
   for (const el of labels) el.setAttribute("aria-label", choose(el.dataset.zh, el.dataset.label));
   for (const el of screenshots) el.alt = choose(el.dataset.zh, el.dataset.alt);
-  for (const el of document.querySelectorAll("footer a[href^='./']")) el.hash = english ? "en" : "";
+  for (const el of readingLinks) el.hash = english ? "en" : "";
   draft.placeholder = choose("今天，想记住什么？", "What would you like to remember?");
   render();
 }
