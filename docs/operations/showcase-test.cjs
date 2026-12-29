@@ -92,8 +92,21 @@ async function verify(browser, width, height) {
     assert.ok((await page.locator("#next").boundingBox()).height >= 44);
   }
   await capture("page", true);
+  if (width === 390) {
+    await page.click('a[href="#tour"]');
+    await page.click("#language");
+    await page.goBack();
+    await page.waitForSelector('html[lang="zh-CN"]');
+    assert.match(await page.title(), /有些小事/);
+    await page.goForward();
+    await page.waitForSelector('html[lang="en"]');
+    assert.match(await page.title(), /Little things/);
+    await page.goBack();
+    await page.waitForSelector('html[lang="zh-CN"]');
+  }
   if (mobile) {
-    assert.ok(await page.locator("footer a").evaluateAll(links => links.every(a => a.offsetHeight >= 44)));
+    assert.ok(await page.locator("footer a").evaluateAll(links => links.every(a =>
+      a.getBoundingClientRect().width >= 44 && a.getBoundingClientRect().height >= 44)));
     const rows = await page.locator("footer a:not(.brand)").evaluateAll(links =>
       links.map(a => Math.round(a.getBoundingClientRect().top)));
     assert.equal(new Set(rows).size, 1);
@@ -157,7 +170,7 @@ async function verify(browser, width, height) {
   const lines = await page.locator("#draft").evaluate(el => el.clientHeight / parseFloat(getComputedStyle(el).lineHeight));
   assert.ok(Math.abs(lines - 5) < .05);
   await page.click("#language");
-  assert.deepEqual(await fragments(), ["", "", ""]);
+  assert.deepEqual(await fragments(), Array(3).fill("#writing-zh"));
   await page.click("#return");
   await page.click("#write");
   assert.equal(await page.inputValue("#draft"), data);
@@ -209,6 +222,19 @@ async function verify(browser, width, height) {
     const [help] = await Promise.all([page.waitForEvent("popup"), page.getByRole("link", { name: "使用帮助" }).click()]);
     await help.waitForLoadState();
     assert.equal(await help.evaluate(() => window.opener), null);
+    assert.equal(new URL(help.url()).hash, "#writing-zh");
+    assert.equal(await help.title(), "DayPage · iOS 支持");
+    await help.click('nav a[lang="en"]');
+    await help.waitForSelector('html[lang="en"]');
+    assert.equal(await help.title(), "DayPage · iOS Support");
+    await help.locator("#en a[href$='privacy.html#writing-en']").click();
+    await help.locator("#en").getByRole("heading", { name: "Local notebook" }).waitFor();
+    await help.locator("header .wordmark:visible").click();
+    await help.waitForSelector("body.ready #draft-tab:visible");
+    assert.equal(await help.getAttribute("html", "lang"), "en");
+    assert.equal(await help.inputValue("#draft"), "");
+    await help.click("#write");
+    assert.ok(await help.isHidden("#draft-tab"));
     await help.close();
   }
   await page.click("#write");
@@ -249,6 +275,8 @@ async function verify(browser, width, height) {
     await page.getByRole("link", { name: "Terms", exact: true }).click();
     assert.equal(new URL(page.url()).hash, "#en");
     assert.equal(await page.locator("h1:visible").textContent(), "Terms");
+    assert.equal(await page.title(), "DayPage · Terms");
+    assert.equal(await page.getAttribute("html", "lang"), "en");
     assert.ok(await page.isVisible("aside.en-link"));
     await capture("terms-en");
     await page.getByText("DayPage is provided as-is.", { exact: true }).waitFor();
@@ -257,16 +285,18 @@ async function verify(browser, width, height) {
     await page.getByRole("link", { name: "Support", exact: true }).click();
     assert.equal(new URL(page.url()).hash, "#en");
     assert.equal(await page.locator("h1:visible").textContent(), "iOS Support");
-    await page.click('nav a[href="#zh"]');
+    await page.click('nav a[lang="zh-CN"]');
+    await page.waitForSelector('html[lang="zh-CN"]');
+    assert.equal(await page.title(), "DayPage · iOS 支持");
     assert.equal(await page.locator("h1:visible").textContent(), "iOS 支持");
     await capture("help-zh");
-    await page.click('nav a[href="#en"]');
+    await page.click('nav a[lang="en"]');
     await page.locator("#en a[href$='privacy.html#en']").click();
     assert.equal(new URL(page.url()).hash, "#en");
     await page.getByRole("heading", { name: "Local notebook" }).waitFor();
     await page.locator("#en").getByText(/Effective date \d{4}-\d{2}-\d{2}/).waitFor();
     const effective = await page.locator("#en p").first().textContent();
-    await page.click('nav a[href="#zh"]');
+    await page.click('nav a[lang="zh-CN"]');
     assert.ok((await page.locator("#zh p").first().textContent()).endsWith(effective.slice(-10)));
     await bounds();
   }
