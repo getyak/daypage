@@ -1,0 +1,156 @@
+* { box-sizing: border-box }
+:root {
+  color: #112f46;
+  background: #f8f8f4;
+  --book: "Songti SC", "Noto Serif CJK SC", "STSong", "SimSun", Georgia, serif;
+  --width: min(85%, 1200px);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+body, h1, h2, p { margin: 0 }
+button, a { color: inherit; font: inherit; cursor: pointer; text-decoration: none; touch-action: manipulation }
+button { background: transparent; border: 0; padding: 0 }
+button:disabled { cursor: default; opacity: .43 }
+button, .store, .wordmark { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px }
+[hidden] { display: none !important }
+body:not(.ready) .interactive { display: none }
+:focus-visible { outline: 3px solid #0057a0; outline-offset: 4px }
+a:hover:not(.wordmark, .store), button:not(:disabled):hover, summary:hover { text-decoration: underline; text-underline-offset: .3em }
+svg:not(.stamp) { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.7; fill: none; stroke-linejoin: round; stroke-linecap: round }
+.landscape {
+  min-height: max(760px, 100svh);
+  background: #cfe1ec url("./bay.webp") center bottom / 100% 100% no-repeat;
+}
+header, .spread, #about, footer { width: var(--width); margin-inline: auto }
+header, nav, footer, .tools, .turns, .page-head, .actions { display: flex; align-items: center }
+header, .page-head, .tools { justify-content: space-between }
+header { padding-top: clamp(22px, 4vh, 48px) }
+.wordmark { font: bold 29px Georgia, serif; letter-spacing: -1.3px; color: #142c3c }
+.wordmark img { border-radius: 10px; box-shadow: 0 2px 5px #16293121 }
+nav { gap: clamp(24px, 3vw, 44px); font-size: 15px; font-weight: 500 }
+nav a { padding-block: 10px }
+.spread {
+  display: grid;
+  grid-template-columns: 1fr minmax(380px, 41%);
+  gap: 6%;
+  padding-top: clamp(68px, 10svh, 130px);
+  padding-bottom: 154px;
+  align-items: start;
+}
+.intro { padding-left: min(3vw, 42px) }
+h1 { font: 600 clamp(48px, 4.65vw, 76px)/1.24 var(--book); letter-spacing: -.04em }
+:lang(en) h1 { font: 500 clamp(50px, 5.35vw, 80px)/1.03 Georgia, serif; letter-spacing: -.055em }
+.intro p { margin: 22px 0 28px; font-size: clamp(16px, 1.27vw, 19px); max-width: 22em; line-height: 1.85; color: #203d50; text-wrap: pretty }
+.actions { gap: 26px; font-size: 16px; font-weight: 550 }
+.store { background: #113049; color: white; padding: 12px 22px; border-radius: 32px; box-shadow: 0 3px 6px #0e2e4c1c }
+.store:hover { background: #254d6b }
+.store svg { margin-top: -3px }
+.notebook {
+  position: relative;
+  isolation: isolate;
+  margin: 14px 14px 0 0;
+  transform: rotate(1deg);
+  scroll-margin-block: 22px;
+  color: #253a40;
+}
+.notebook::before, .notebook::after, .paper {
+  border-radius: 3px 8px 5px 4px;
+  box-shadow: 0 1px 3px #2b302f24, 0 12px 20px #2b302f15;
+}
+.notebook::before, .notebook::after { content: ""; position: absolute; inset: 0; z-index: -1; background: #f7f4e8; transform: translate(5px, 7px) rotate(2.5deg) }
+.notebook::before { background: #eae6d4; transform: translate(-6px, 9px) rotate(-4deg); box-shadow: 0 28px 40px #21385135 }
+.paper {
+  --step: 2.1em;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 432px;
+  padding: 32px 9% 18px;
+  background: linear-gradient(105deg, #f7f6ec 0, #fffef6 26%, #fcfaf0);
+}
+.paper::before {
+  content: "";
+  position: absolute;
+  width: 27%;
+  height: 29px;
+  left: 36%;
+  top: -13px;
+  transform: rotate(-5deg);
+  background: repeating-linear-gradient(92deg, #ecc57c9c 0 3px, #fbd48ca8 3px 5px);
+  clip-path: polygon(0 0,100% 0,98% 18%,100% 42%,98% 64%,100% 100%,0 100%,2% 74%,0 56%,2% 32%);
+}
+.page-head { position: relative; margin-bottom: 26px; font-size: 14px; color: #55666a }
+time { display: block; font: 17px/1.7 var(--book); color: #2c4850 }
+.stamp { position: absolute; right: -4%; top: -18px; width: 99px; color: #b34f35; transform: rotate(12deg); opacity: .86 }
+h2 { font: 600 clamp(23px, 2vw, 30px)/1.45 var(--book); letter-spacing: -.025em }
+#body, textarea {
+  font: 400 clamp(17px, 1.33vw, 20px)/var(--step) var(--book);
+  background: repeating-linear-gradient(transparent 0 calc(var(--step) - 1px), #51738030 calc(var(--step) - 1px) var(--step));
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#entry, #editor { margin-bottom: 22px }
+#body { margin-top: 10px; min-height: calc(5 * var(--step)) }
+textarea { color: inherit; width: 100%; min-height: calc(5 * var(--step)); border: none; padding: 0; border-radius: 0; resize: vertical; display: block }
+#notice { font-size: 13px; margin-top: 9px; color: #57666a }
+.tools { margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500 }
+.turns { gap: 12px; font: 16px Georgia, serif; font-variant-numeric: tabular-nums }
+.turns button { width: 44px; border-radius: 50%; border: 1px solid #28444e40 }
+.turns button:hover { background: #e3ebeb }
+#prev svg { transform: rotate(180deg) }
+#export svg { width: 17px }
+#about { padding: 96px 0; display: grid; grid-template-columns: 1fr 1.13fr; gap: 8%; align-items: start }
+#about p { margin-bottom: 24px; max-width: 36em; line-height: 1.9; color: #395366 }
+details { border-top: 1px solid #112f462b }
+summary { cursor: pointer; padding-block: 16px; font-weight: 550 }
+footer { gap: 24px; padding: 30px 0 50px; font-size: 14px; border-top: 1px solid #112f462b }
+footer span { margin-right: auto; font: bold 20px Georgia, serif }
+@media (max-width: 1040px) {
+  :root { --width: 89% }
+  .intro { padding-left: 4.5vw }
+  .spread { gap: 4% }
+  .intro p { max-width: 20em }
+  .actions { gap: 18px }
+  .paper { padding-inline: 8% }
+}
+@media (max-width: 880px) {
+  :root { --width: min(88%, 560px) }
+  .landscape {
+    min-height: auto;
+    background: #f8f8f4 url("./bay.webp") 24% top / auto 680px no-repeat;
+  }
+  header { padding-top: 20px }
+  nav { gap: 18px; font-size: 14px }
+  .wordmark { font-size: 23px; gap: 5px }
+  .wordmark img { width: 33px; height: 33px; border-radius: 8px }
+  .spread { display: block; padding-block: 0 12px }
+  .intro { padding: 0; margin-top: 44px; min-height: 456px }
+  h1 { font-size: clamp(39px, 10.4vw, 53px) }
+  :lang(en) h1 { font-size: clamp(43px, 11vw, 56px) }
+  .intro p { font-size: 16px; margin: 17px 0 23px; line-height: 1.7 }
+  .actions { gap: 21px; font-size: 15px }
+  .store { padding: 11px 17px }
+  .notebook { margin-inline: auto; max-width: 455px; transform: none }
+  .paper { min-height: 397px; padding: 29px 7% 16px }
+  .stamp { width: 85px; top: -14px }
+  .page-head { margin-bottom: 23px }
+  #about { display: block; padding-block: 74px 44px }
+  #about h2 { margin-bottom: 16px }
+  footer { gap: 16px; font-size: 13px }
+}
+@media (max-width: 385px) {
+  nav { gap: 12px; font-size: 13px }
+  .actions { gap: 12px; font-size: 14px }
+  .store { padding-inline: 12px }
+  .turns { gap: 5px }
+  .intro p { font-size: 15px }
+  .tools { font-size: 13px }
+  .stamp { width: 74px; top: -8px }
+  footer { gap: 10px }
+}
+@media (max-width: 350px) {
+  .wordmark img { display: none }
+  h1 { font-size: 36px }
+  .store { padding-inline: 9px }
+  #export { gap: 4px }
+  .paper { padding-inline: 6% }
+}

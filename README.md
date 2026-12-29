@@ -1,6 +1,12 @@
 # DayPage
 
-The iOS app is becoming a small local notebook: Markdown files, your own AI connection, and chat with your notes. It requires no DayPage account or database. Its sidebar contains only Archive, Feedback and Settings.
+[![DayPage · 有些小事，想记得久一点。](docs/showcase/cover.jpg)](https://getyak.github.io/daypage/)
+
+**A pocket notebook for iPhone and iPad.** Capture a line, a photo or a recording. Keep your notes as local Markdown files and attachments. No DayPage account required. Connect your own AI service if you want to chat with selected notes.
+
+[App Store](https://apps.apple.com/app/id6762390618) · [Try the notebook](https://getyak.github.io/daypage/?lang=en) · [中文体验](https://getyak.github.io/daypage/) · [Privacy](docs/legal/ios-privacy.md) · [Support](docs/legal/ios-support.md)
+
+## Run the local iOS edition
 
 Open **`DayPageLocal/DayPageLocal.xcodeproj`**, scheme **DayPage**. The shared local core is `DayPageCore/`; run `swift test --package-path DayPageCore` for its host tests. Debug builds use a separate QA bundle, while Release keeps the original app identifier and `Documents/vault` path. For old iCloud-only notes, import a downloaded Vault copy in Settings; originals remain untouched.
 
