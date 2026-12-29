@@ -76,6 +76,11 @@ async function verify(browser, width, height) {
     assert.ok((await page.locator("#next").boundingBox()).height >= 44);
   }
   await capture("page", true);
+  if (mobile) {
+    const rows = await page.locator("footer a:not(.brand)").evaluateAll(links =>
+      links.map(a => Math.round(a.getBoundingClientRect().top)));
+    assert.equal(new Set(rows).size, 1);
+  }
   const first = await page.textContent("#title");
   await page.click("#next");
   assert.match(await page.textContent("#title"), /书/);
@@ -158,12 +163,35 @@ async function verify(browser, width, height) {
   await page.click("#return");
   await page.fill("#find", "See you by the sea");
   assert.equal(await page.locator("#results button").count(), 0);
+  await page.fill("#find", "<img src=x>");
+  assert.equal(await page.locator("#results *").count(), 0);
   await page.fill("#find", "苹果");
   assert.equal(await page.locator("#results button").count(), 1);
+  assert.deepEqual(await page.locator("#results mark").allTextContents(), ["苹果", "苹果"]);
+  await page.locator(".lookup").evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await capture("found");
   await page.press("#find", "Enter");
   assert.equal(await page.textContent("#title"), "咖啡馆里的苹果");
+  assert.equal(await page.textContent("#body mark"), "苹果");
   assert.equal(await page.evaluate(() => document.activeElement.id), "title");
+  await page.click("#back-to-search");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "find");
+  assert.equal(await page.inputValue("#find"), "苹果");
+  await page.fill("#find", "挑了很久");
+  assert.match(await page.textContent("#results"), /窗边那把挑了很久的椅子/);
+  await page.click("#results button");
+  assert.equal(await page.textContent("#body mark"), "挑了很久");
+  assert.equal((await file("#export")).toString(), await page.textContent("#sample"));
   await page.fill("#find", "");
+  assert.ok(await page.isHidden("#back-to-search"));
+  assert.equal(await page.locator("#entry mark").count(), 0);
+  assert.equal(await page.locator("footer a[data-en]").first().getAttribute("target"), "_blank");
+  if (width === 390) {
+    const [help] = await Promise.all([page.waitForEvent("popup"), page.getByRole("link", { name: "使用帮助" }).click()]);
+    await help.waitForLoadState();
+    assert.equal(await help.evaluate(() => window.opener), null);
+    await help.close();
+  }
   await page.click("#write");
   assert.match(await page.inputValue("#draft"), /See you by the sea/);
   await page.click("#return");
@@ -194,12 +222,14 @@ async function verify(browser, width, height) {
   await visible.evaluate(el => el.decode());
   await bounds();
   await page.reload({ timeout: 90000 });
+  assert.equal(await page.locator("footer a[data-en]").first().getAttribute("target"), null);
   await page.click("#write");
   assert.equal(await page.inputValue("#draft"), "");
   if (width === 390) {
     await page.click("#language");
     await page.getByRole("link", { name: "Terms", exact: true }).click();
     assert.equal(new URL(page.url()).hash, "#en");
+    await page.getByText("DayPage is provided as-is.", { exact: true }).waitFor();
     await page.getByRole("heading", { name: "You own your journal" }).waitFor();
     await page.goBack();
     await page.getByRole("link", { name: "Support", exact: true }).click();
