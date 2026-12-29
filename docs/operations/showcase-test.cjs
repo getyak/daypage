@@ -43,9 +43,12 @@ async function verify(browser, width, height) {
   assert.match(await page.textContent("#title"), /苹果/);
   await page.click("#next");
   assert.equal(await page.textContent("#title"), first);
-  const box = await page.locator(".page-head").first().boundingBox();
+  const handle = page.locator(".page-head").first();
+  await handle.scrollIntoViewIfNeeded();
+  const box = await handle.boundingBox();
   const start = box.x + box.width * .7;
   const y = box.y + box.height / 2;
+  assert.ok(y > 0 && y < height);
   await page.mouse.move(start, y);
   await page.mouse.down();
   await page.mouse.move(start - 95, y, { steps: 8 });
