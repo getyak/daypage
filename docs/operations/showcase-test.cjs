@@ -70,6 +70,11 @@ async function verify(browser, width, height) {
   await page.waitForSelector("body.ready");
   await page.locator(".wordmark img").evaluate(el => el.decode());
   await bounds();
+  if (width === 390 || width === 320) {
+    const row = await page.locator(".tools").boundingBox();
+    assert.ok(row.y + row.height <= height, "initial navigation must fit in the viewport");
+    assert.ok((await page.locator("#next").boundingBox()).height >= 44);
+  }
   await capture("page", true);
   const first = await page.textContent("#title");
   await page.click("#next");
@@ -110,7 +115,7 @@ async function verify(browser, width, height) {
   await page.click("#language");
   await page.waitForSelector('html[lang="en"]');
   const fragments = () => page.locator("footer a[data-en]").evaluateAll(links => links.map(link => link.hash));
-  assert.deepEqual(await fragments(), ["#en", "#en"]);
+  assert.deepEqual(await fragments(), ["#en", "#en", "#en"]);
   assert.match(await page.textContent("#title"), /apple/);
   await bounds();
   await capture("en", true);
@@ -122,8 +127,15 @@ async function verify(browser, width, height) {
   assert.ok(await page.isDisabled("#export") && await page.isDisabled("#make"));
   const data = "\n第一行  \n\n# Coffee & tea\n<script>oops</script> 🌊\n".repeat(64);
   await page.fill("#draft", data);
+  await page.click("#clear");
+  assert.equal(await page.inputValue("#draft"), "");
+  assert.ok(await page.isDisabled("#export"));
+  await page.click("#clear");
+  assert.equal(await page.inputValue("#draft"), data);
+  const lines = await page.locator("#draft").evaluate(el => el.clientHeight / parseFloat(getComputedStyle(el).lineHeight));
+  assert.ok(Math.abs(lines - 5) < .05);
   await page.click("#language");
-  assert.deepEqual(await fragments(), ["", ""]);
+  assert.deepEqual(await fragments(), ["", "", ""]);
   await page.click("#return");
   await page.click("#write");
   assert.equal(await page.inputValue("#draft"), data);
@@ -140,10 +152,24 @@ async function verify(browser, width, height) {
   assert.equal(png.toString("ascii", 1, 4), "PNG");
   assert.equal(png.readUInt32BE(16), 1080);
   assert.equal(png.readUInt32BE(20), 1440);
-  await page.click("#close");
+  await page.mouse.click(4, 4);
+  await page.locator("dialog").waitFor({ state: "hidden" });
   assert.equal(await page.evaluate(() => document.activeElement.id), "make");
   await page.click("#return");
-  await page.click("#light");
+  await page.fill("#find", "See you by the sea");
+  assert.equal(await page.locator("#results button").count(), 0);
+  await page.fill("#find", "苹果");
+  assert.equal(await page.locator("#results button").count(), 1);
+  await page.press("#find", "Enter");
+  assert.equal(await page.textContent("#title"), "咖啡馆里的苹果");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "title");
+  await page.fill("#find", "");
+  await page.click("#write");
+  assert.match(await page.inputValue("#draft"), /See you by the sea/);
+  await page.click("#return");
+  await page.locator("#light").evaluate(button => {
+    for (let i = 0; i < 5; i++) button.click();
+  });
   await page.waitForSelector('html.night #light[aria-pressed="true"]');
   await capture("night", true);
   await page.click("a[href='#tour']");
@@ -161,6 +187,10 @@ async function verify(browser, width, height) {
   assert.equal(await page.inputValue("#draft"), "");
   if (width === 390) {
     await page.click("#language");
+    await page.getByRole("link", { name: "Terms", exact: true }).click();
+    assert.equal(new URL(page.url()).hash, "#en");
+    await page.getByRole("heading", { name: "You own your journal" }).waitFor();
+    await page.goBack();
     await page.getByRole("link", { name: "Support", exact: true }).click();
     assert.equal(new URL(page.url()).hash, "#en");
     await page.locator("#en a[href$='privacy.html#en']").click();

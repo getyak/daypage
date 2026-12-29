@@ -122,8 +122,20 @@ save.onclick = () => {
   }, "image/png");
 };
 byId("close").onclick = () => postcard.close();
+function outside(event) {
+  const rect = postcard.getBoundingClientRect();
+  return event.target === postcard && (event.clientX < rect.left || event.clientX > rect.right ||
+    event.clientY < rect.top || event.clientY > rect.bottom);
+}
+let onBackdrop = false;
+postcard.onpointerdown = event => { onBackdrop = outside(event); };
+postcard.onclick = event => {
+  if (onBackdrop && outside(event)) postcard.close();
+  onBackdrop = false;
+};
 postcard.onclose = () => {
   if (postcard.open) return;
+  onBackdrop = false;
   revision++;
   canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
 };

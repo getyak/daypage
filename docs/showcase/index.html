@@ -80,8 +80,8 @@
               </svg>
             </div>
             <article id="entry" aria-live="polite" aria-atomic="true">
-              <h2 id="title">日落前的一小段路</h2>
-              <p id="body" class="prose">散步时听了半集播客。走到海边，摘下耳机，买了罐啤酒等日落。
+              <h2 id="title" tabindex="-1">日落前的一小段路</h2>
+              <p id="body" class="prose">播客听了一半就到海边了。摘下耳机，买罐啤酒等日落。
 
 后半集留给明天的路。</p>
             </article>
@@ -91,7 +91,10 @@
             <div hidden id="editor">
               <textarea rows="5" id="draft" aria-labelledby="kind" aria-describedby="notice" autocomplete="off" placeholder="今天，想记住什么？"></textarea>
               <p id="notice" data-en="Your words stay on this page. Download before you leave or reload.">试写不会上传，刷新或离开前请下载。</p>
-              <button id="make" disabled aria-haspopup="dialog"><svg aria-hidden="true"><use href="./media/icons.svg#image"/></svg><span data-en="Make a postcard">做成明信片</span></button>
+              <div class="draft-actions">
+                <button id="make" disabled aria-haspopup="dialog"><svg aria-hidden="true"><use href="./media/icons.svg#image"/></svg><span data-en="Make a postcard">做成明信片</span></button>
+                <button id="clear" hidden>清空</button>
+              </div>
             </div>
             <div class="tools interactive">
               <div class="turns">
@@ -110,14 +113,22 @@
     <section id="tour" aria-labelledby="tour-title">
       <div class="tour-copy">
         <h2 id="tour-title" data-en="Find a day by a single word.">记得一个词，就能找到那天。</h2>
+        <div class="lookup interactive" role="search">
+          <label for="find">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input type="search" id="find" aria-label="搜索三篇示例笔记" data-label="Search the three sample notes" placeholder="搜三篇示例，试试「海边」" autocomplete="off" spellcheck="false" maxlength="80">
+          </label>
+          <p id="matches" role="status"></p>
+          <div id="results"></div>
+        </div>
         <div class="chapters">
           <button disabled aria-pressed="true" aria-controls="screens">
             <span data-en="Write it down">随手记一笔</span>
-            <small data-en="Start with a single line. Add a photo or record a voice note right where you write.">不想起标题，就从一句话写起。照片和声音也能放在一起。</small>
+            <small data-en="Start with one line. Add a photo or a voice note.">先写一句，再添张照片，或录一段声音。</small>
           </button>
           <button disabled aria-pressed="false" aria-controls="screens">
-            <span data-en="Browse by month">按月份翻回去</span>
-            <small data-en="Only remember the month? Pick it in the sidebar to return to those days.">只记得是十一月？从侧边栏选中那个月，回去慢慢看。</small>
+            <span data-en="Find a month">翻到那个月</span>
+            <small data-en="Open the sidebar to find November and see how many notes you wrote.">打开侧边栏，看一眼十一月写了几篇。</small>
           </button>
           <button disabled aria-pressed="false" aria-controls="screens">
             <span data-en="Look through the archive">在归档里找</span>
@@ -161,6 +172,7 @@
     <a href="#top" class="brand">DayPage</a>
     <a href="https://github.com/getyak/daypage">GitHub</a>
     <a href="./privacy.html" data-en="iOS privacy">iOS 隐私政策</a>
+    <a href="./terms.html" data-en="Terms">服务条款</a>
     <a href="./support.html" data-en="Support">使用帮助</a>
   </footer>
   <dialog id="postcard" aria-labelledby="card-title">
