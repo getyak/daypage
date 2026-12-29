@@ -35,8 +35,16 @@ async function offline(browser, missingArt) {
   assert.equal(await page.locator('#palettes [aria-pressed="true"]').textContent(), "星夜");
   await page.getByRole("button", { name: "日落" }).click();
   assert.equal(await sample(), dusk);
-  const [png] = await Promise.all([page.waitForEvent("download"), page.click("#save")]);
-  assert.equal(fs.readFileSync(await png.path()).toString("ascii", 1, 4), "PNG");
+  const [png, saved] = await Promise.all([page.waitForEvent("download"), page.evaluate(async () => {
+    const canvas = document.querySelector("canvas");
+    const snapshot = canvas.toDataURL();
+    document.querySelector("#save").click();
+    document.querySelector("#palettes button:last-child").click();
+    return snapshot.split(",")[1];
+  })]);
+  const downloaded = fs.readFileSync(await png.path());
+  assert.equal(downloaded.toString("ascii", 1, 4), "PNG");
+  assert.ok(downloaded.equals(Buffer.from(saved, "base64")), "save must keep the selected palette");
   assert.deepEqual(sea, initial);
   await page.close();
   console.log("PASS offline postcard", missingArt ? "fallback" : "mobile artwork");
@@ -256,6 +264,10 @@ async function verify(browser, width, height) {
     await page.locator("#en a[href$='privacy.html#en']").click();
     assert.equal(new URL(page.url()).hash, "#en");
     await page.getByRole("heading", { name: "Local notebook" }).waitFor();
+    await page.locator("#en").getByText(/Effective date \d{4}-\d{2}-\d{2}/).waitFor();
+    const effective = await page.locator("#en p").first().textContent();
+    await page.click('nav a[href="#zh"]');
+    assert.ok((await page.locator("#zh p").first().textContent()).endsWith(effective.slice(-10)));
     await bounds();
   }
   assert.deepEqual(errors, []);

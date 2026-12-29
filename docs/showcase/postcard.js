@@ -133,7 +133,6 @@ function error() {
   message.textContent = choose("图片生成失败。请重试或返回下载 .md。", "Couldn't make the image. Try again or go back to download the .md file.");
 }
 function recolor(dark) {
-  revision++;
   message.textContent = "";
   colors.forEach((button, i) => button.setAttribute("aria-pressed", String(i === Number(dark))));
   try {
@@ -150,6 +149,7 @@ function recolor(dark) {
 }
 function preview(text) {
   if (!text) return;
+  revision++;
   cardText = text;
   recolor(document.documentElement.classList.contains("night"));
   postcard.showModal();
@@ -158,12 +158,15 @@ colors.forEach((button, i) => { button.onclick = () => recolor(i === 1); });
 byId("make").onclick = () => preview(draft.value.trim());
 byId("print").onclick = () => preview(byId("body").textContent);
 save.onclick = () => {
+  // toBlob captures the pixels at this click. Switching palettes in the
+  // same dialog must not cancel the download of that snapshot.
   const request = revision;
+  const palette = palettes.querySelector('[aria-pressed="true"]').textContent;
   canvas.toBlob(blob => {
     if (request !== revision || !postcard.open) return;
     if (!blob) return error();
     download(blob, "png");
-    message.textContent = choose("已请求下载图片", "Image download requested");
+    message.textContent = choose("已请求下载「" + palette + "」图片", palette + " download requested");
   }, "image/png");
 };
 byId("close").onclick = () => postcard.close();

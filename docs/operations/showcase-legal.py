@@ -47,6 +47,10 @@ def render(source):
     zh, en = title.removeprefix("DayPage ").split(" / ", 1)
     if zh.startswith("iOS "):
         en = "iOS " + en
+    date = re.fullmatch(r"生效日期 / Effective date: (\d{4}-\d{2}-\d{2})", paragraphs[0])
+    if date:
+        paragraphs[0] = "生效日期　" + date[1]
+        paragraphs.insert(paragraphs.index("---") + 1, "Effective date " + date[1])
     body = []
     fragment = ""
     for paragraph in paragraphs:
