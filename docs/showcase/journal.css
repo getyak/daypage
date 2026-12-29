@@ -230,7 +230,7 @@ textarea::placeholder { color: #53666d; opacity: 1 }
 }
 .availability { display: block; margin-top: 15px; font-size: 13px; font-weight: 500; text-shadow: 0 0 5px #fff, 0 0 14px #fff }
 .availability { width: fit-content; background: #fffaf05e; box-shadow: 0 0 15px 8px #fffaf05e }
-.night .availability { background: transparent; box-shadow: none }
+.night .availability { background: #112947b8; box-shadow: 0 0 12px 7px #112947b8; border-radius: 4px }
 #light, #close { width: 44px; border-radius: 50% }
 #light { border: 1px solid var(--rule); background: #ffffff29 }
 #light:hover, #close:hover { background: #ffffff75 }
@@ -302,6 +302,10 @@ html:has(dialog[open]) { overflow: hidden }
 .night .scenery::before { opacity: 0 }
 .night .scenery::after { opacity: 1 }
 .night .wordmark, .night .intro p { color: inherit }
+.night .intro h1, .night .intro p, .night header, .night #language { text-shadow: 0 0 2px #071b34, 0 0 4px #071b34 }
+#write { position: relative; isolation: isolate }
+#write::before { content: ""; position: absolute; inset: 0 -13px; z-index: -1; border-radius: 32px }
+.night #write::before { background: #112947e0 }
 .night .availability { text-shadow: 0 1px 4px #0d2042 }
 .night .intro .store { background: #ffefcc; color: #18334a }
 .night .intro .store:hover { background: white }
@@ -342,6 +346,9 @@ html:has(dialog[open]) { overflow: hidden }
   .actions:lang(en) { flex-wrap: wrap; gap: 8px 16px }
   .actions:lang(en) .store { padding-inline: 14px; font-size: 15px }
 }
+@media (min-width: 531px) and (max-width: 880px) {
+  .scenery { height: 685px }
+}
 @media (max-width: 880px) {
   .hint { display: inline }
   .preview span:first-child { background-image: url("./media/coast.webp") }
@@ -365,6 +372,7 @@ html:has(dialog[open]) { overflow: hidden }
   #about > div > p { margin-top: 15px }
 }
 @media (max-width: 530px) {
+  #write::before { inset-inline: -7px }
   nav { gap: 12px }
   nav a[href="#about"] { display: none }
   #tour h2 { font-size: clamp(22px, 6.2vw, 27px) }
@@ -372,6 +380,7 @@ html:has(dialog[open]) { overflow: hidden }
   .actions:lang(en) .store { font-size: 13px; padding-inline: 12px; gap: 5px }
 }
 @media (max-width: 385px) {
+  #write::before { inset-inline: -5px }
   nav { gap: 7px }
   .actions:lang(en) .store [data-en] { display: none }
   .actions:lang(en) .compact { display: inline }
