@@ -229,6 +229,7 @@ async function verify(browser, width, height) {
     await page.click("#language");
     await page.getByRole("link", { name: "Terms", exact: true }).click();
     assert.equal(new URL(page.url()).hash, "#en");
+    await page.getByText("DayPage is provided as-is.", { exact: true }).waitFor();
     await page.getByRole("heading", { name: "You own your journal" }).waitFor();
     await page.goBack();
     await page.getByRole("link", { name: "Support", exact: true }).click();

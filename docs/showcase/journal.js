@@ -153,10 +153,8 @@ function findNotes() {
     const heading = document.createElement("span");
     const date = document.createElement("small");
     const snippet = document.createElement("span");
-    const position = body.toLowerCase().indexOf(query);
-    const start = Math.max(0, position - (english ? 25 : 10));
-    const end = Math.max(start + (english ? 64 : 31), position + query.length + 5);
-    const excerpt = (start ? "…" : "") + body.slice(start, end) + (end < body.length ? "…" : "");
+    const paragraphs = body.split("\n\n");
+    const excerpt = paragraphs.find(part => part.toLowerCase().includes(query)) || paragraphs[0];
     highlight(heading, title, query);
     highlight(date, note.date, query);
     highlight(snippet, excerpt, query);

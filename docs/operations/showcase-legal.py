@@ -15,8 +15,12 @@ def terms(language):
     if not lead:
         raise ValueError(f"Missing introduction in {source}")
     body = content.split(lead[0], 1)[1].split(">", 1)[1].split("</MarketingPageShell>", 1)[0]
-    # Keep the five substantive sections, without the marketing tagline.
-    parts = []
+    # Retain the opening as-is statement in both languages. The rest of the
+    # marketing introduction repeats the backup and API guidance below.
+    statement, stop, _ = unescape(lead[1]).partition("。" if language == "zh" else ".")
+    if not stop:
+        raise ValueError(f"Review updated introduction in {source}")
+    parts = [statement + stop]
     for tag, text in re.findall(r"<(h2|p|li)>([^<>]*)</\1>", body):
         parts.append(("## " if tag == "h2" else "") + " ".join(unescape(text).split()))
     remainder = re.sub(r"<(h2|p|li)>[^<>]*</\1>|</?ul>", "", body)

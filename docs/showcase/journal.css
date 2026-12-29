@@ -257,7 +257,7 @@ textarea::placeholder { color: #53666d; opacity: 1 }
 .hint, .writing .hint { display: none }
 .compact { display: none }
 .note-links { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap }
-#back-to-search { color: #254d60; font-size: 13px; text-decoration: underline; text-underline-offset: .28em }
+.back-to-search { color: #254d60; font-size: 13px; text-decoration: underline; text-underline-offset: .28em }
 .preview { align-self: start; color: #365466; font-size: 13px; gap: 13px }
 .preview span:first-child {
   width: 67px;
@@ -296,6 +296,7 @@ pre { padding: 18px; background: #829fb821; border-radius: 6px; font: 14px/1.75 
 .lookup { margin-top: 20px; max-width: 27em; color: var(--muted); text-align: left }
 .lookup label { display: flex; align-items: center; gap: 10px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 12px; background: #ffffff45 }
 .night .lookup label { background: #ffffff0c }
+.night #find { color-scheme: dark }
 .lookup svg { flex: none }
 .lookup label:focus-within { outline: 2px solid var(--focus); outline-offset: 2px }
 #find { font: inherit; color: inherit; flex: 1; min-width: 0; height: 46px; padding: 0; outline: none; border: 0; background: transparent; appearance: none }
@@ -449,7 +450,7 @@ html:has(dialog[open]) { overflow: hidden }
   footer { justify-content: space-between; gap: 0 6px }
   footer .brand { width: 100% }
   footer a { white-space: nowrap }
-  .note-links:lang(en):has(#back-to-search:not([hidden])) .preview span:first-child { display: none }
+  .note-links:lang(en):has(.back-to-search:not([hidden])) .preview span:first-child { display: none }
   header { padding-top: 14px }
   .intro, .intro:lang(en) { margin-top: 17px; min-height: clamp(291px, 38svh, 350px) }
   .intro p { margin-block: 13px 17px }
