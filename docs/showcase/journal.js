@@ -80,7 +80,6 @@ function translate() {
   for (const el of copy) el.textContent = choose(el.dataset.zh, el.dataset.en);
   for (const el of labels) el.setAttribute("aria-label", choose(el.dataset.zh, el.dataset.label));
   for (const el of screenshots) el.alt = choose(el.dataset.zh, el.dataset.alt);
-  for (const el of readingLinks) el.hash = english ? "en" : "";
   draft.placeholder = choose("今天，想记住什么？", "What would you like to remember?");
   search.placeholder = choose("搜三篇示例，试试「海边」", "Try “sea” in the three notes");
   findNotes();
@@ -203,7 +202,12 @@ backToSearch.onclick = () => {
 search.onkeydown = event => {
   if (!event.isComposing && event.key === "Enter") byId("results").firstElementChild?.click();
 };
+if (location.hash === "#draft-tab") {
+  byId("draft-tab").hidden = false;
+  history.replaceState(null, "", location.pathname + location.search);
+}
 byId("write").onclick = () => {
+  byId("draft-tab").hidden = true;
   notebook.querySelector(".leaf")?.remove();
   writing = true;
   render();
@@ -218,6 +222,9 @@ byId("return").onclick = () => {
 function syncDraft() {
   const empty = !draft.value.trim();
   const editing = Boolean(draft.value || cleared);
+  for (const link of readingLinks) {
+    link.hash = editing ? choose("writing-zh", "writing-en") : choose("", "en");
+  }
   // Keep this in-memory page open while the reader checks help or the store.
   for (const link of destinations) {
     if (editing) {

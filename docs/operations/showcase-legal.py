@@ -1,4 +1,4 @@
-"""Render the published DayPage documents as static, script-free reading pages."""
+"""Render static DayPage documents that remain readable without JavaScript."""
 from html import escape, unescape
 from pathlib import Path
 import re
@@ -76,18 +76,38 @@ def render(source):
 <header>
   <a href="./" class="wordmark zh-link"><img src="./daypage.png" alt="" width="42" height="42">DayPage</a>
   <a href="./?lang=en" class="wordmark en-link" lang="en"><img src="./daypage.png" alt="" width="42" height="42">DayPage</a>
-  <nav aria-label="Language"><a href="#zh">中文</a><a href="#en" lang="en">English</a></nav>
+  <nav aria-label="Language" lang="en"><a href="#zh" lang="zh-CN">中文</a><a href="#en" lang="en">English</a></nav>
 </header>
 <main>
-<aside class="zh-link">正在试写？请回到原来的标签页继续。</aside>
-<aside class="en-link" lang="en">Writing a draft? Continue in your original tab.</aside>
-<section id="zh">
+<aside class="zh-link" id="writing-zh" lang="zh-CN">正在试写？请回到原来的标签页继续。</aside>
+<aside class="en-link" id="writing-en" lang="en">Writing a draft? Continue in your original tab.</aside>
+<section id="zh" lang="zh-CN">
 <h1>{zh}</h1>
 {content}
 </section>
 <a href="./" class="get zh-link">← 返回 DayPage 首页</a>
 <a href="./?lang=en" class="get en-link" lang="en">← DayPage home</a>
 </main>
+<script>
+  // Fragments keep both the language and the reminder local to the browser.
+  function syncReader() {{
+    const writing = /^#writing-(zh|en)$/.test(location.hash);
+    const en = location.hash === "#en" || location.hash === "#writing-en";
+    document.documentElement.lang = en ? "en" : "zh-CN";
+    document.title = "DayPage · " + document.querySelector(en ? "#en h1" : "#zh h1").textContent;
+    for (const link of document.links) {{
+      if (link.origin !== location.origin) continue;
+      if (link.matches("nav a, section a")) {{
+        const language = link.hash.endsWith("en") ? "en" : "zh";
+        link.hash = (writing ? "writing-" : "") + language;
+      }} else {{
+        link.hash = writing ? "draft-tab" : "";
+      }}
+    }}
+  }}
+  addEventListener("hashchange", syncReader);
+  syncReader();
+</script>
 </body>
 </html>
 """
